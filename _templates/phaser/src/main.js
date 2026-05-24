@@ -11,19 +11,24 @@ async function main() {
   loader.init('Game Title');
   loader.setProgress(0.1);
 
-  await bridge.init();
-  loader.setProgress(0.3);
-
-  const lang = bridge.getLanguage();
-  await i18n.load(lang, import.meta.url);
-  loader.setProgress(0.5);
-
   const cfg = await loadConfig(import.meta.url, {
     width: 800,
     height: 600,
     targetFPS: 60,
-    ads: { interstitialEveryNGames: 3 },
+    ads: {
+      interstitialEveryNMinutes: 5,
+      interstitialEveryNLevels: 3,
+      stickyBannerEnabled: false,
+      rewardedMotivation: { enabled: true, reward: 'extra-life' },
+    },
   });
+  loader.setProgress(0.3);
+
+  await bridge.init(cfg.ads);
+  loader.setProgress(0.5);
+
+  const lang = bridge.getLanguage();
+  await i18n.load(lang, import.meta.url);
   loader.setProgress(0.7);
 
   const phaserConfig = {

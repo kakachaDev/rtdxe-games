@@ -2,17 +2,18 @@
  * Playgama Bridge wrapper
  * - Loads SDK from CDN (graceful fallback if unavailable)
  * - Pauses audio/game during ads and on tab blur (Yandex Games requirement)
- * - Provides unified API for saves, ads, language
+ * - Time-based and level-based interstitial ad scheduling
  *
  * Usage:
  *   import bridge from './_shared/bridge.js';
- *   await bridge.init();
+ *   await bridge.init(config.ads);
  *   bridge.on('pause', () => myGame.pause());
  *   bridge.on('resume', () => myGame.resume());
  *   const lang = bridge.getLanguage();
  *   await bridge.saveProgress({ level: 3 });
  *   const data = await bridge.loadProgress();
- *   await bridge.showAd('interstitial');
+ *   bridge.onSessionEnd();          // call on game-over / between sessions
+ *   bridge.onLevelComplete(n);      // call when player completes a level
  *   await bridge.showRewardedAd(() => giveReward());
  */
 
@@ -34,7 +35,6 @@ function loadScript(src) {
   });
 }
 
-// Stub Bridge for local dev / SDK unavailable
 const STUB = {
   init: (cb) => { setTimeout(cb, 0); return Promise.resolve(); },
   game: { ready: () => {} },
@@ -46,11 +46,19 @@ const STUB = {
   advertisement: {
     showInterstitial: () => Promise.resolve(),
     showRewarded: () => Promise.resolve({ result: 'closed' }),
+    showBanner: () => Promise.resolve(),
+    hideBanner: () => Promise.resolve(),
   },
 };
 
 let B = null;
 let _initialized = false;
+
+// Interstitial scheduling state
+let _adsConfig = {};
+let _lastInterstitialTime = 0;
+let _levelsSinceLastAd = 0;
+let _adPending = false;
 
 const bridge = {
   on(event, fn) {
@@ -58,9 +66,14 @@ const bridge = {
     listeners[event].push(fn);
   },
 
-  async init() {
+  /**
+   * @param {object} adsConfig  From config.json → ads section
+   */
+  async init(adsConfig = {}) {
     if (_initialized) return;
     _initialized = true;
+    _adsConfig = adsConfig;
+    _lastInterstitialTime = Date.now();
 
     try {
       await loadScript(SDK_URL);
@@ -72,14 +85,16 @@ const bridge = {
 
     await new Promise(resolve => B.init(resolve));
 
-    // Tab visibility — pause on hide (Yandex Games requirement)
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) emit('pause');
       else emit('resume');
     });
+
+    if (adsConfig.stickyBannerEnabled) {
+      B.advertisement?.showBanner?.().catch(() => {});
+    }
   },
 
-  /** Call this when game is fully loaded and ready to play */
   gameReady() {
     B?.game?.ready();
   },
@@ -105,14 +120,43 @@ const bridge = {
     }
   },
 
-  async showAd() {
+  /**
+   * Call at a natural break (game over, between sessions).
+   * Shows interstitial if enough time has passed.
+   */
+  async onSessionEnd() {
+    const minMs = (_adsConfig.interstitialEveryNMinutes ?? 5) * 60 * 1000;
+    const elapsed = Date.now() - _lastInterstitialTime;
+    if (elapsed >= minMs) {
+      await this._showInterstitial();
+    }
+  },
+
+  /**
+   * Call when a level is completed.
+   * Shows interstitial every N levels.
+   */
+  async onLevelComplete(levelNumber) {
+    const every = _adsConfig.interstitialEveryNLevels ?? 3;
+    _levelsSinceLastAd++;
+    if (levelNumber > 0 && _levelsSinceLastAd >= every) {
+      await this._showInterstitial();
+      _levelsSinceLastAd = 0;
+    }
+  },
+
+  async _showInterstitial() {
+    if (_adPending) return;
+    _adPending = true;
     emit('pause');
     try {
       await B.advertisement.showInterstitial();
+      _lastInterstitialTime = Date.now();
     } catch (e) {
-      console.warn('[bridge] ad failed', e);
+      console.warn('[bridge] interstitial failed', e);
     }
     emit('resume');
+    _adPending = false;
   },
 
   async showRewardedAd(onRewarded) {

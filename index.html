@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ru">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -7,156 +7,435 @@
   <style>
     *, *::before, *::after { box-sizing: border-box; }
     :root {
-      --bg: #0a0a0f;
+      --bg:      #0a0a0f;
       --surface: #13131c;
-      --border: #1e1e2e;
-      --accent: #6c63ff;
-      --text: #e0e0f0;
-      --muted: #666680;
+      --card:    #0f0f18;
+      --border:  #1e1e2e;
+      --accent:  #6c63ff;
+      --accent2: #a78bfa;
+      --text:    #e0e0f0;
+      --muted:   #666680;
+      --radius:  12px;
     }
-    html, body {
-      margin: 0; padding: 0;
-      min-height: 100%;
-      background: var(--bg);
-      color: var(--text);
-      font-family: 'Segoe UI', system-ui, sans-serif;
-    }
+    html, body { margin: 0; padding: 0; min-height: 100%; background: var(--bg); color: var(--text); font-family: 'Segoe UI', system-ui, sans-serif; }
 
-    header {
-      padding: 2rem 2rem 1rem;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      align-items: baseline;
-      gap: 1rem;
-    }
-    header .brand {
-      font-size: 1.6rem;
-      font-weight: 800;
-      letter-spacing: 0.15em;
-      text-transform: uppercase;
-    }
-    header .brand span { color: var(--accent); }
-    header .sub {
-      color: var(--muted);
-      font-size: 0.85rem;
-      letter-spacing: 0.05em;
-    }
+    /* ── Header ── */
+    header { padding: 1.8rem 2rem 1.2rem; border-bottom: 1px solid var(--border); display: flex; align-items: baseline; gap: 1rem; }
+    .brand { font-size: 1.6rem; font-weight: 800; letter-spacing: .15em; text-transform: uppercase; }
+    .brand span { color: var(--accent); }
+    .brand-sub { color: var(--muted); font-size: .85rem; letter-spacing: .05em; }
 
-    main {
-      padding: 2rem;
-      max-width: 1100px;
-      margin: 0 auto;
-    }
+    /* ── Grid ── */
+    main { padding: 2rem; max-width: 1200px; margin: 0 auto; }
+    .section-label { font-size: .72rem; letter-spacing: .15em; text-transform: uppercase; color: var(--muted); margin: 0 0 1.2rem; }
+    #games-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1.2rem; }
 
-    h2 {
-      font-size: 0.75rem;
-      letter-spacing: 0.15em;
-      text-transform: uppercase;
-      color: var(--muted);
-      margin: 0 0 1.5rem;
-    }
-
-    #games-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-      gap: 1rem;
-    }
-
+    /* ── Card ── */
     .game-card {
-      background: var(--surface);
+      background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 1.4rem 1.2rem 1rem;
-      text-decoration: none;
-      color: inherit;
+      border-radius: var(--radius);
+      overflow: hidden;
+      cursor: pointer;
+      transition: border-color .15s, transform .15s, box-shadow .15s;
       display: flex;
       flex-direction: column;
-      gap: 0.4rem;
-      transition: border-color 0.15s, transform 0.15s;
     }
-    .game-card:hover {
-      border-color: var(--accent);
-      transform: translateY(-2px);
-    }
-    .game-card .icon {
-      font-size: 2rem;
-      margin-bottom: 0.2rem;
-    }
-    .game-card .name {
-      font-size: 1rem;
-      font-weight: 700;
-    }
-    .game-card .desc {
-      font-size: 0.8rem;
-      color: var(--muted);
-      line-height: 1.4;
-    }
-    .game-card .tag {
-      font-size: 0.65rem;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--accent);
-      margin-top: auto;
-      padding-top: 0.6rem;
-    }
+    .game-card:hover { border-color: var(--accent); transform: translateY(-3px); box-shadow: 0 8px 24px rgba(108,99,255,.15); }
 
-    .empty {
-      color: var(--muted);
-      font-size: 0.9rem;
-      padding: 3rem 0;
-      text-align: center;
+    /* cover area */
+    .card-cover {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 800/470;
+      background: var(--surface);
+      overflow: hidden;
+      flex-shrink: 0;
     }
-    .empty code {
+    .card-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .card-cover-placeholder {
+      width: 100%; height: 100%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 3rem; font-weight: 900; letter-spacing: -.02em;
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+      color: rgba(255,255,255,.15);
+      user-select: none;
+    }
+    .card-icon {
+      position: absolute; bottom: 8px; right: 8px;
+      width: 36px; height: 36px; border-radius: 8px;
+      overflow: hidden; border: 2px solid rgba(255,255,255,.15);
+      background: var(--surface);
+    }
+    .card-icon img { width: 100%; height: 100%; object-fit: cover; }
+    .card-icon-placeholder { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; background: var(--border); }
+
+    /* card body */
+    .card-body { padding: .9rem 1rem .7rem; flex: 1; display: flex; flex-direction: column; gap: .35rem; }
+    .card-title { font-size: 1rem; font-weight: 700; line-height: 1.2; }
+    .card-desc { font-size: .78rem; color: var(--muted); line-height: 1.4; flex: 1; }
+    .card-meta { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; margin-top: .2rem; }
+    .pill {
+      font-size: .62rem; letter-spacing: .05em; text-transform: uppercase;
+      padding: .2em .6em; border-radius: 99px;
+      border: 1px solid var(--border); color: var(--muted);
+    }
+    .pill.genre { color: var(--accent2); border-color: rgba(167,139,250,.25); }
+    .pill.rating { color: #f59e0b; border-color: rgba(245,158,11,.25); }
+    .platforms { display: flex; gap: 4px; margin-left: auto; font-size: .85rem; }
+
+    /* card footer */
+    .card-footer { padding: .5rem 1rem .8rem; }
+    .btn-play {
+      width: 100%; padding: .55em 0;
+      background: var(--accent); color: #fff;
+      border: none; border-radius: 8px;
+      font-size: .9rem; font-weight: 700; cursor: pointer;
+      transition: background .15s;
+      letter-spacing: .03em;
+    }
+    .btn-play:hover { background: #7c72ff; }
+
+    /* ── Popup ── */
+    .popup-overlay {
+      position: fixed; inset: 0; z-index: 1000;
+      background: rgba(5,5,10,.85); backdrop-filter: blur(6px);
+      display: flex; align-items: center; justify-content: center;
+      padding: 1rem;
+      opacity: 0; pointer-events: none;
+      transition: opacity .2s;
+    }
+    .popup-overlay.open { opacity: 1; pointer-events: auto; }
+
+    .popup {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 4px;
-      padding: 0.1em 0.4em;
-      font-size: 0.85em;
+      border-radius: 16px;
+      width: 100%; max-width: 620px;
+      max-height: 90vh;
+      overflow-y: auto;
+      transform: translateY(16px);
+      transition: transform .2s;
     }
+    .popup-overlay.open .popup { transform: translateY(0); }
+
+    .popup-cover {
+      width: 100%; aspect-ratio: 800/470;
+      background: var(--bg); border-radius: 16px 16px 0 0;
+      overflow: hidden; position: relative;
+    }
+    .popup-cover img { width: 100%; height: 100%; object-fit: cover; }
+    .popup-cover-placeholder {
+      width: 100%; height: 100%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 5rem; font-weight: 900; color: rgba(255,255,255,.1);
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+    }
+
+    .popup-body { padding: 1.4rem 1.6rem 1.6rem; }
+    .popup-header { display: flex; align-items: flex-start; gap: 1rem; margin-bottom: 1rem; }
+    .popup-icon { width: 56px; height: 56px; border-radius: 12px; overflow: hidden; flex-shrink: 0; background: var(--border); }
+    .popup-icon img { width: 100%; height: 100%; object-fit: cover; }
+    .popup-icon-placeholder { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; font-size: 1.8rem; }
+    .popup-title-block { flex: 1; }
+    .popup-title { font-size: 1.3rem; font-weight: 800; line-height: 1.2; }
+    .popup-short { color: var(--muted); font-size: .85rem; margin-top: .25rem; }
+    .popup-close { background: none; border: none; color: var(--muted); font-size: 1.4rem; cursor: pointer; padding: 0 .2rem; line-height: 1; flex-shrink: 0; }
+    .popup-close:hover { color: var(--text); }
+
+    .popup-meta { display: flex; gap: .4rem; flex-wrap: wrap; margin-bottom: 1.2rem; }
+
+    .popup-section { margin-bottom: 1.1rem; }
+    .popup-section h4 { font-size: .7rem; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin: 0 0 .45rem; }
+    .popup-section p { font-size: .88rem; color: #c0c0d8; line-height: 1.6; margin: 0; }
+
+    .popup-tags { display: flex; flex-wrap: wrap; gap: .35rem; }
+    .tag { font-size: .7rem; padding: .2em .7em; border-radius: 99px; background: var(--border); color: var(--muted); }
+
+    .popup-platforms { display: flex; gap: .5rem; align-items: center; font-size: .85rem; }
+    .popup-platforms span { display: flex; align-items: center; gap: .25rem; font-size: .8rem; color: var(--muted); }
+
+    .btn-play-popup {
+      width: 100%; padding: .7em 0; margin-top: 1.2rem;
+      background: var(--accent); color: #fff;
+      border: none; border-radius: 10px;
+      font-size: 1rem; font-weight: 700; cursor: pointer;
+      transition: background .15s; letter-spacing: .03em;
+    }
+    .btn-play-popup:hover { background: #7c72ff; }
+
+    .empty { color: var(--muted); font-size: .9rem; padding: 3rem 0; text-align: center; grid-column: 1/-1; }
+    .empty code { background: var(--surface); border: 1px solid var(--border); border-radius: 4px; padding: .1em .4em; }
   </style>
 </head>
 <body>
+
 <header>
   <div class="brand"><span>RTD</span>xE</div>
-  <div class="sub">Games</div>
+  <div class="brand-sub">Games</div>
 </header>
+
 <main>
-  <h2>All Games</h2>
+  <p class="section-label">All Games</p>
   <div id="games-grid"></div>
 </main>
-<script>
-  /**
-   * GAMES REGISTRY
-   * Add an entry here each time a new game is created.
-   * Fields: id (folder name), name, description, icon (emoji), tags
-   */
-  const GAMES = [
-    // { id: 'snake', name: 'Snake', description: 'Classic snake game', icon: '🐍', tags: ['arcade'] },
-    { id: 'flag-mines', name: 'Flag Mines', description: 'Reverse minesweeper — the field is open, place flags on all mines', icon: '🚩', tags: ['puzzle', 'logic'] },
-  ];
 
+<!-- Popup -->
+<div class="popup-overlay" id="popup-overlay" role="dialog" aria-modal="true">
+  <div class="popup" id="popup">
+    <div class="popup-cover" id="popup-cover"></div>
+    <div class="popup-body">
+      <div class="popup-header">
+        <div class="popup-icon" id="popup-icon"></div>
+        <div class="popup-title-block">
+          <div class="popup-title" id="popup-title"></div>
+          <div class="popup-short" id="popup-short"></div>
+        </div>
+        <button class="popup-close" id="popup-close" aria-label="Close">✕</button>
+      </div>
+      <div class="popup-meta" id="popup-meta"></div>
+      <div class="popup-section" id="popup-desc-section">
+        <h4 id="label-about">About</h4>
+        <p id="popup-desc"></p>
+      </div>
+      <div class="popup-section" id="popup-how-section">
+        <h4 id="label-how">How to Play</h4>
+        <p id="popup-how"></p>
+      </div>
+      <div class="popup-section" id="popup-tags-section">
+        <h4 id="label-tags">Tags</h4>
+        <div class="popup-tags" id="popup-tags"></div>
+      </div>
+      <button class="btn-play-popup" id="popup-play">Play</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/**
+ * GAMES REGISTRY
+ * Add game IDs here when a new game is created.
+ * Full metadata is loaded from each game's game.meta.json.
+ */
+const GAME_IDS = [
+  'flag-mines',
+];
+
+// ── i18n ──────────────────────────────────────────────────────
+const lang = navigator.language?.startsWith('ru') ? 'ru' : 'en';
+
+const UI = {
+  ru: {
+    play: 'Играть', about: 'Об игре', howToPlay: 'Как играть',
+    tags: 'Теги', noGames: 'Игр пока нет.',
+    addGame: 'Создайте игру с помощью <code>/new-game</code> и добавьте её ID в <code>GAME_IDS</code>.',
+    platforms: { desktop: 'ПК', mobile: 'Мобильный', tv: 'ТВ' },
+  },
+  en: {
+    play: 'Play', about: 'About', howToPlay: 'How to Play',
+    tags: 'Tags', noGames: 'No games yet.',
+    addGame: 'Create one with <code>/new-game</code> and add its ID to <code>GAME_IDS</code>.',
+    platforms: { desktop: 'PC', mobile: 'Mobile', tv: 'TV' },
+  },
+}[lang];
+
+const PLATFORM_ICON = { desktop: '🖥', mobile: '📱', tv: '📺' };
+
+// ── Helpers ───────────────────────────────────────────────────
+function t(obj) { return obj?.[lang] || obj?.['en'] || ''; }
+
+function coverFallback(title) {
+  const letter = (title || '?')[0].toUpperCase();
+  return `<div class="card-cover-placeholder">${letter}</div>`;
+}
+
+function imgOrFallback(src, fallbackHtml, cls) {
+  const img = document.createElement('img');
+  img.src = src;
+  img.onerror = () => { img.replaceWith(createEl('div', { innerHTML: fallbackHtml, className: cls })); };
+  return img;
+}
+
+function createEl(tag, props = {}) {
+  const el = document.createElement(tag);
+  Object.assign(el, props);
+  return el;
+}
+
+function pill(text, type = '') {
+  const el = createEl('span', { className: 'pill' + (type ? ' ' + type : ''), textContent: text });
+  return el;
+}
+
+// ── Render card ───────────────────────────────────────────────
+function renderCard(id, meta) {
+  const title = t(meta.title) || id;
+  const short = t(meta.shortDescription) || '';
+  const genres = meta.genres || [];
+  const platforms = meta.platforms || [];
+  const ageRating = meta.ageRating || '';
+  const gameUrl = id + '/';
+
+  const card = createEl('div', { className: 'game-card' });
+  card.dataset.id = id;
+
+  // Cover
+  const coverDiv = createEl('div', { className: 'card-cover' });
+  const coverImg = document.createElement('img');
+  coverImg.src = id + '/' + (meta.cover || 'assets/cover.png');
+  coverImg.alt = title;
+  coverImg.onerror = () => {
+    const fb = createEl('div', { className: 'card-cover-placeholder', textContent: title[0]?.toUpperCase() });
+    coverImg.replaceWith(fb);
+  };
+  coverDiv.appendChild(coverImg);
+
+  // Icon
+  const iconDiv = createEl('div', { className: 'card-icon' });
+  const iconImg = document.createElement('img');
+  iconImg.src = id + '/' + (meta.icon || 'assets/icon.png');
+  iconImg.alt = '';
+  iconImg.onerror = () => { iconImg.replaceWith(createEl('div', { className: 'card-icon-placeholder', textContent: title[0]?.toUpperCase() })); };
+  iconDiv.appendChild(iconImg);
+  coverDiv.appendChild(iconDiv);
+  card.appendChild(coverDiv);
+
+  // Body
+  const body = createEl('div', { className: 'card-body' });
+  body.appendChild(createEl('div', { className: 'card-title', textContent: title }));
+  if (short) body.appendChild(createEl('div', { className: 'card-desc', textContent: short }));
+
+  const meta2 = createEl('div', { className: 'card-meta' });
+  genres.slice(0, 2).forEach(g => meta2.appendChild(pill(g, 'genre')));
+  if (ageRating) meta2.appendChild(pill(ageRating, 'rating'));
+  if (platforms.length) {
+    const plat = createEl('div', { className: 'platforms' });
+    platforms.forEach(p => { if (PLATFORM_ICON[p]) plat.appendChild(createEl('span', { textContent: PLATFORM_ICON[p], title: UI.platforms[p] })); });
+    meta2.appendChild(plat);
+  }
+  body.appendChild(meta2);
+  card.appendChild(body);
+
+  // Footer
+  const footer = createEl('div', { className: 'card-footer' });
+  const btnPlay = createEl('button', { className: 'btn-play', textContent: UI.play });
+  btnPlay.addEventListener('click', (e) => { e.stopPropagation(); window.location.href = gameUrl; });
+  footer.appendChild(btnPlay);
+  card.appendChild(footer);
+
+  // Click card → popup
+  card.addEventListener('click', () => openPopup(id, meta));
+
+  return card;
+}
+
+// ── Popup ─────────────────────────────────────────────────────
+let _currentUrl = '';
+
+function openPopup(id, meta) {
+  const title = t(meta.title) || id;
+  const gameUrl = id + '/';
+  _currentUrl = gameUrl;
+
+  // Cover
+  const coverEl = document.getElementById('popup-cover');
+  coverEl.innerHTML = '';
+  const coverImg = document.createElement('img');
+  coverImg.src = id + '/' + (meta.cover || 'assets/cover.png');
+  coverImg.alt = title;
+  coverImg.onerror = () => {
+    coverImg.replaceWith(createEl('div', { className: 'popup-cover-placeholder', textContent: title[0]?.toUpperCase() }));
+  };
+  coverEl.appendChild(coverImg);
+
+  // Icon
+  const iconEl = document.getElementById('popup-icon');
+  iconEl.innerHTML = '';
+  const iconImg = document.createElement('img');
+  iconImg.src = id + '/' + (meta.icon || 'assets/icon.png');
+  iconImg.alt = '';
+  iconImg.onerror = () => { iconImg.replaceWith(createEl('div', { className: 'popup-icon-placeholder', textContent: title[0]?.toUpperCase() })); };
+  iconEl.appendChild(iconImg);
+
+  document.getElementById('popup-title').textContent = title;
+  document.getElementById('popup-short').textContent = t(meta.shortDescription) || '';
+
+  // Meta pills
+  const metaEl = document.getElementById('popup-meta');
+  metaEl.innerHTML = '';
+  (meta.genres || []).slice(0, 2).forEach(g => metaEl.appendChild(pill(g, 'genre')));
+  if (meta.ageRating) metaEl.appendChild(pill(meta.ageRating, 'rating'));
+  if ((meta.platforms || []).length) {
+    const plat = createEl('div', { className: 'popup-platforms' });
+    (meta.platforms).forEach(p => {
+      if (PLATFORM_ICON[p]) plat.appendChild(createEl('span', { innerHTML: `${PLATFORM_ICON[p]} ${UI.platforms[p] || p}` }));
+    });
+    metaEl.appendChild(plat);
+  }
+
+  // Labels
+  document.getElementById('label-about').textContent = UI.about;
+  document.getElementById('label-how').textContent = UI.howToPlay;
+  document.getElementById('label-tags').textContent = UI.tags;
+
+  // Text sections
+  const desc = t(meta.description);
+  document.getElementById('popup-desc').textContent = desc || '';
+  document.getElementById('popup-desc-section').style.display = desc ? '' : 'none';
+
+  const how = t(meta.howToPlay);
+  document.getElementById('popup-how').textContent = how || '';
+  document.getElementById('popup-how-section').style.display = how ? '' : 'none';
+
+  const tagsEl = document.getElementById('popup-tags');
+  tagsEl.innerHTML = '';
+  const tags = meta.tags || [];
+  tags.forEach(tg => tagsEl.appendChild(createEl('span', { className: 'tag', textContent: tg })));
+  document.getElementById('popup-tags-section').style.display = tags.length ? '' : 'none';
+
+  // Play button
+  document.getElementById('popup-play').textContent = UI.play;
+
+  const overlay = document.getElementById('popup-overlay');
+  overlay.classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closePopup() {
+  document.getElementById('popup-overlay').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+document.getElementById('popup-close').addEventListener('click', closePopup);
+document.getElementById('popup-overlay').addEventListener('click', (e) => { if (e.target === e.currentTarget) closePopup(); });
+document.getElementById('popup-play').addEventListener('click', () => { closePopup(); window.location.href = _currentUrl; });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closePopup(); });
+
+// ── Load & render ─────────────────────────────────────────────
+async function loadMeta(id) {
+  try {
+    const res = await fetch(id + '/game.meta.json');
+    if (!res.ok) throw new Error(res.status);
+    return await res.json();
+  } catch {
+    // Fallback: minimal meta from id
+    return { title: { en: id, ru: id }, genres: [], platforms: ['desktop', 'mobile'] };
+  }
+}
+
+async function main() {
   const grid = document.getElementById('games-grid');
 
-  if (GAMES.length === 0) {
-    grid.innerHTML = `
-      <div class="empty" style="grid-column:1/-1;">
-        No games yet.<br><br>
-        Create one with <code>/new-game</code> and add it to the registry in <code>index.html</code>.
-      </div>`;
-  } else {
-    GAMES.forEach(g => {
-      const a = document.createElement('a');
-      a.className = 'game-card';
-      a.href = g.id + '/';
-      a.innerHTML = `
-        <div class="icon">${g.icon || '🎮'}</div>
-        <div class="name">${g.name}</div>
-        <div class="desc">${g.description || ''}</div>
-        <div class="tag">${(g.tags || []).join(' · ')}</div>
-      `;
-      grid.appendChild(a);
-    });
+  if (!GAME_IDS.length) {
+    grid.innerHTML = `<div class="empty">${UI.noGames}<br><br>${UI.addGame}</div>`;
+    return;
   }
+
+  const metas = await Promise.all(GAME_IDS.map(id => loadMeta(id)));
+  GAME_IDS.forEach((id, i) => grid.appendChild(renderCard(id, metas[i])));
+}
+
+main();
 </script>
 </body>
 </html>

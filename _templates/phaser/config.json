@@ -15,7 +15,13 @@
   },
 
   "ads": {
-    "interstitialEveryNGames": 3
+    "interstitialEveryNMinutes": 5,
+    "interstitialEveryNLevels": 3,
+    "stickyBannerEnabled": false,
+    "rewardedMotivation": {
+      "enabled": true,
+      "reward": "extra-life"
+    }
   },
 
   "debug": false
