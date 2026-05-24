@@ -4,7 +4,7 @@ Status board for all games in the project.
 
 | Game | Folder | Type | Status | URL |
 |---|---|---|---|---|
-| _(none yet)_ | | | | |
+| Flag Mines | flag-mines | vanilla | Concept | https://work.kakacha.space/yg/flag-mines/ |
 
 ## Status Values
 
