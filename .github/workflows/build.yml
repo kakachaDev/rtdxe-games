@@ -1,0 +1,90 @@
+name: Build Games
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      game:
+        description: 'Game folder name to build (leave empty to build all)'
+        required: false
+        default: ''
+
+jobs:
+  detect:
+    name: Detect buildable games
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.set-matrix.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Find games with package.json
+        id: set-matrix
+        run: |
+          INPUT_GAME="${{ github.event.inputs.game }}"
+          if [ -n "$INPUT_GAME" ]; then
+            # Build specific game
+            if [ -f "$INPUT_GAME/package.json" ]; then
+              echo "matrix=[\"$INPUT_GAME\"]" >> $GITHUB_OUTPUT
+            else
+              echo "matrix=[]" >> $GITHUB_OUTPUT
+            fi
+          else
+            # Find all games (exclude _templates and _shared)
+            GAMES=$(find . -maxdepth 2 -name "package.json" \
+              ! -path "./_templates/*" \
+              ! -path "./_shared/*" \
+              ! -path "./node_modules/*" \
+              -exec dirname {} \; | sed 's|^\./||' | sort | jq -R -s -c 'split("\n") | map(select(length > 0))')
+            echo "matrix=$GAMES" >> $GITHUB_OUTPUT
+          fi
+
+  build:
+    name: Build ${{ matrix.game }}
+    needs: detect
+    if: ${{ needs.detect.outputs.matrix != '[]' && needs.detect.outputs.matrix != '' }}
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        game: ${{ fromJson(needs.detect.outputs.matrix) }}
+      fail-fast: false
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: ${{ matrix.game }}/package-lock.json
+
+      - name: Install dependencies
+        working-directory: ${{ matrix.game }}
+        run: npm ci
+
+      - name: Build
+        working-directory: ${{ matrix.game }}
+        run: npm run build
+        env:
+          NODE_ENV: production
+
+      - name: Check size (max 100 MB, Yandex Games requirement)
+        working-directory: ${{ matrix.game }}
+        run: |
+          SIZE_KB=$(du -sk dist/ | cut -f1)
+          SIZE_MB=$((SIZE_KB / 1024))
+          echo "Build size: ${SIZE_MB} MB (${SIZE_KB} KB)"
+          if [ $SIZE_KB -gt 102400 ]; then
+            echo "ERROR: Build exceeds 100 MB limit required by Yandex Games"
+            exit 1
+          fi
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.game }}-dist
+          path: ${{ matrix.game }}/dist/
+          retention-days: 30

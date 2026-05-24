@@ -1,0 +1,26 @@
+{
+  "game": {
+    "title": "Game Title",
+    "play": "Play",
+    "pause": "Pause",
+    "resume": "Resume",
+    "restart": "Restart",
+    "score": "Score: {n}",
+    "best": "Best: {n}",
+    "game_over": "Game Over"
+  },
+  "tutorial": {
+    "title": "How to Play",
+    "next": "Next",
+    "skip": "Skip",
+    "start": "Start",
+    "step1": "Step 1 description",
+    "step2": "Step 2 description",
+    "step3": "Step 3 description"
+  },
+  "menu": {
+    "sound_on": "Sound On",
+    "sound_off": "Sound Off",
+    "watch_ad": "Watch Ad for Bonus"
+  }
+}

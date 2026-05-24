@@ -1,0 +1,22 @@
+{
+  "gameName": "game-title",
+  "version": "1.0.0",
+  "width": 800,
+  "height": 600,
+
+  "difficulty": {
+    "initial": 1,
+    "max": 10,
+    "scalePerLevel": 0.2
+  },
+
+  "audio": {
+    "enabledByDefault": true
+  },
+
+  "ads": {
+    "interstitialEveryNGames": 3
+  },
+
+  "debug": false
+}

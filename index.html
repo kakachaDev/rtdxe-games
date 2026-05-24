@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RTDxE Games</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    :root {
+      --bg: #0a0a0f;
+      --surface: #13131c;
+      --border: #1e1e2e;
+      --accent: #6c63ff;
+      --text: #e0e0f0;
+      --muted: #666680;
+    }
+    html, body {
+      margin: 0; padding: 0;
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Segoe UI', system-ui, sans-serif;
+    }
+
+    header {
+      padding: 2rem 2rem 1rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: baseline;
+      gap: 1rem;
+    }
+    header .brand {
+      font-size: 1.6rem;
+      font-weight: 800;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+    }
+    header .brand span { color: var(--accent); }
+    header .sub {
+      color: var(--muted);
+      font-size: 0.85rem;
+      letter-spacing: 0.05em;
+    }
+
+    main {
+      padding: 2rem;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    h2 {
+      font-size: 0.75rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin: 0 0 1.5rem;
+    }
+
+    #games-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 1rem;
+    }
+
+    .game-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.4rem 1.2rem 1rem;
+      text-decoration: none;
+      color: inherit;
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+      transition: border-color 0.15s, transform 0.15s;
+    }
+    .game-card:hover {
+      border-color: var(--accent);
+      transform: translateY(-2px);
+    }
+    .game-card .icon {
+      font-size: 2rem;
+      margin-bottom: 0.2rem;
+    }
+    .game-card .name {
+      font-size: 1rem;
+      font-weight: 700;
+    }
+    .game-card .desc {
+      font-size: 0.8rem;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+    .game-card .tag {
+      font-size: 0.65rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-top: auto;
+      padding-top: 0.6rem;
+    }
+
+    .empty {
+      color: var(--muted);
+      font-size: 0.9rem;
+      padding: 3rem 0;
+      text-align: center;
+    }
+    .empty code {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 0.1em 0.4em;
+      font-size: 0.85em;
+    }
+  </style>
+</head>
+<body>
+<header>
+  <div class="brand"><span>RTD</span>xE</div>
+  <div class="sub">Games</div>
+</header>
+<main>
+  <h2>All Games</h2>
+  <div id="games-grid"></div>
+</main>
+<script>
+  /**
+   * GAMES REGISTRY
+   * Add an entry here each time a new game is created.
+   * Fields: id (folder name), name, description, icon (emoji), tags
+   */
+  const GAMES = [
+    // { id: 'snake', name: 'Snake', description: 'Classic snake game', icon: '🐍', tags: ['arcade'] },
+  ];
+
+  const grid = document.getElementById('games-grid');
+
+  if (GAMES.length === 0) {
+    grid.innerHTML = `
+      <div class="empty" style="grid-column:1/-1;">
+        No games yet.<br><br>
+        Create one with <code>/new-game</code> and add it to the registry in <code>index.html</code>.
+      </div>`;
+  } else {
+    GAMES.forEach(g => {
+      const a = document.createElement('a');
+      a.className = 'game-card';
+      a.href = g.id + '/';
+      a.innerHTML = `
+        <div class="icon">${g.icon || '🎮'}</div>
+        <div class="name">${g.name}</div>
+        <div class="desc">${g.description || ''}</div>
+        <div class="tag">${(g.tags || []).join(' · ')}</div>
+      `;
+      grid.appendChild(a);
+    });
+  }
+</script>
+</body>
+</html>

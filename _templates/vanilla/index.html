@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Game Title — RTDxE</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0; padding: 0;
+      width: 100%; height: 100%;
+      overflow: hidden;
+      background: #0a0a0f;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+    }
+
+    #game-canvas {
+      display: block;
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      image-rendering: pixelated;
+    }
+
+    /* ── UI overlay (HTML layer over canvas) ── */
+    #ui {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+    }
+    #ui > * { pointer-events: auto; }
+
+    .screen {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: rgba(10, 10, 15, 0.92);
+      color: #fff;
+    }
+    .screen.hidden { display: none; }
+
+    .btn {
+      padding: 0.7em 2em;
+      border: none;
+      border-radius: 8px;
+      background: #6c63ff;
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      margin: 0.4em;
+      transition: background 0.15s;
+      min-width: 140px;
+    }
+    .btn:hover { background: #7c72ff; }
+    .btn.secondary { background: #2a2a3e; }
+    .btn.secondary:hover { background: #3a3a5e; }
+
+    /* ── Tutorial ── */
+    #tutorial-steps { margin: 1em 0 1.5em; text-align: center; max-width: 420px; }
+    #tutorial-steps p { color: #ccc; line-height: 1.5; font-size: 0.95rem; }
+    .step-dots { display: flex; gap: 6px; justify-content: center; margin-bottom: 1em; }
+    .step-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: #333; transition: background 0.2s;
+    }
+    .step-dot.active { background: #6c63ff; }
+
+    /* ── HUD ── */
+    #hud {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      padding: 12px 16px;
+    }
+    #hud.hidden { display: none; }
+    #hud-score {
+      color: #fff;
+      font-size: clamp(0.9rem, 2.5vw, 1.1rem);
+      font-weight: 600;
+    }
+    #hud-pause {
+      position: absolute;
+      top: 10px; right: 12px;
+      pointer-events: auto;
+      background: none;
+      border: none;
+      color: #aaa;
+      font-size: 1.4rem;
+      cursor: pointer;
+      padding: 4px 8px;
+    }
+    #hud-sound {
+      position: absolute;
+      top: 10px; right: 48px;
+      pointer-events: auto;
+      background: none;
+      border: none;
+      color: #aaa;
+      font-size: 1.1rem;
+      cursor: pointer;
+      padding: 4px 8px;
+    }
+  </style>
+</head>
+<body>
+
+<canvas id="game-canvas"></canvas>
+
+<!-- HTML UI layer -->
+<div id="ui">
+
+  <!-- Main Menu -->
+  <div id="screen-menu" class="screen">
+    <h1 id="menu-title" style="font-size: clamp(1.5rem,5vw,2.5rem); margin-bottom: 0.2em;">Game Title</h1>
+    <p id="menu-best" style="color:#888; margin-bottom: 1.5em;"></p>
+    <button class="btn" id="btn-play">Play</button>
+    <button class="btn secondary" id="btn-sound">Sound On</button>
+  </div>
+
+  <!-- Tutorial -->
+  <div id="screen-tutorial" class="screen hidden">
+    <h2 id="tut-title" style="margin-bottom: 0.5em;">How to Play</h2>
+    <div class="step-dots" id="tut-dots"></div>
+    <div id="tutorial-steps"><p id="tut-step-text"></p></div>
+    <div style="display:flex; gap: 8px;">
+      <button class="btn secondary" id="btn-tut-skip">Skip</button>
+      <button class="btn" id="btn-tut-next">Next</button>
+    </div>
+  </div>
+
+  <!-- HUD (in-game) -->
+  <div id="hud" class="hidden">
+    <span id="hud-score">Score: 0</span>
+    <button id="hud-sound">🔊</button>
+    <button id="hud-pause">⏸</button>
+  </div>
+
+  <!-- Pause -->
+  <div id="screen-pause" class="screen hidden">
+    <h2>Pause</h2>
+    <button class="btn" id="btn-resume">Resume</button>
+    <button class="btn secondary" id="btn-menu-from-pause">Menu</button>
+  </div>
+
+  <!-- Game Over -->
+  <div id="screen-gameover" class="screen hidden">
+    <h2 id="go-title">Game Over</h2>
+    <p id="go-score" style="font-size:1.3rem; margin: 0.3em 0 1.2em;"></p>
+    <button class="btn" id="btn-restart">Restart</button>
+    <button class="btn secondary" id="btn-ad">Watch Ad for Bonus</button>
+    <button class="btn secondary" id="btn-menu-from-go">Menu</button>
+  </div>
+
+</div><!-- #ui -->
+
+<script type="module">
+  import loader from '../../_shared/loader.js';
+  import bridge from '../../_shared/bridge.js';
+  import i18n from '../../_shared/i18n.js';
+  import { loadConfig } from '../../_shared/config-loader.js';
+  import { Game } from './game.js';
+  import { UI } from './ui.js';
+
+  async function main() {
+    loader.init('Game Title');
+    loader.setProgress(0.1);
+
+    await bridge.init();
+    loader.setProgress(0.3);
+
+    const lang = bridge.getLanguage();
+    await i18n.load(lang, import.meta.url);
+    loader.setProgress(0.5);
+
+    const cfg = await loadConfig(import.meta.url, {
+      targetFPS: 60,
+      difficulty: { initial: 1 },
+      ads: { interstitialEveryNGames: 3 },
+    });
+    loader.setProgress(0.7);
+
+    const canvas = document.getElementById('game-canvas');
+    const game = new Game(canvas, cfg);
+    const ui = new UI(game, bridge, i18n, cfg);
+
+    bridge.on('pause', () => game.pause());
+    bridge.on('resume', () => game.resume());
+
+    loader.setProgress(1.0);
+    loader.setBridgeReady(() => bridge.gameReady());
+    await loader.complete();
+
+    ui.showMenu();
+  }
+
+  main();
+</script>
+</body>
+</html>
