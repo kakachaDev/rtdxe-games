@@ -1,0 +1,24 @@
+# Games Registry
+
+Status board for all games in the project.
+
+| Game | Folder | Type | Status | URL |
+|---|---|---|---|---|
+| _(none yet)_ | | | | |
+
+## Status Values
+
+- **Concept** — GDD exists, no code
+- **In Dev** — actively being worked on
+- **Alpha** — playable, not polished
+- **Beta** — feature-complete, testing
+- **Published** — live on Yandex Games
+
+---
+
+## Adding a Game
+
+1. Create game with `/new-game`
+2. Create GDD with `/gdd`
+3. Add row to this table
+4. Update status as work progresses (use `/update-docs` after each session)
