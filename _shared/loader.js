@@ -57,26 +57,32 @@ const STYLE = `
   #rtdxe-label {
     background: rgba(32,34,46,0.96);
     margin: 18px 18px 22px;
+    padding: 20px 16px;
     border-radius: 8px;
     box-shadow: inset 0 0 0 1px #44445a, 0 4px 10px rgba(0,0,0,0.3);
     min-height: 130px;
+    display: flex; flex-direction: column; justify-content: space-between;
     overflow: hidden;
     position: relative;
   }
   #rtdxe-label-cover {
-    width: 100%; height: 90px;
-    object-fit: cover; display: block;
-    opacity: 0.55;
+    position: absolute; inset: 0;
+    width: 100%; height: 100%;
+    object-fit: cover;
+    opacity: 0.30;
+    border-radius: 8px;
+    pointer-events: none;
   }
   #rtdxe-label-cover.hidden { display: none; }
   #rtdxe-label-inner {
-    padding: 14px 16px 16px;
+    position: relative; z-index: 1;
   }
   #rtdxe-game-name {
     font-size: clamp(18px, 5vw, 24px); font-weight: bold;
     color: #f0f0f0; text-align: center; letter-spacing: 2px;
     text-transform: uppercase; margin-bottom: 10px;
     text-shadow: 0 0 8px rgba(0,184,169,0.3);
+    position: relative; z-index: 1;
   }
   .rtdxe-meta { font-size: 12px; color: #a0a0b8; margin-bottom: 5px; }
   .rtdxe-meta strong { color: #00e6d0; font-weight: normal; }
@@ -229,8 +235,8 @@ function _inject(gameName = '', opts = {}) {
     <div id="rtdxe-groove"></div>
     <div id="rtdxe-label">
       ${coverHtml}
+      <div id="rtdxe-game-name">${gameName || 'Loading'}</div>
       <div id="rtdxe-label-inner">
-        <div id="rtdxe-game-name">${gameName || 'Loading'}</div>
         <div class="rtdxe-meta"><strong>By:</strong> RTDxE</div>
         <div id="rtdxe-status-msg">[LOAD] Initializing...</div>
       </div>
