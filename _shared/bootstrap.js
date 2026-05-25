@@ -19,6 +19,7 @@ import loader from './loader.js';
 import bridge from './bridge.js';
 import i18n from './i18n.js';
 import { loadConfig } from './config-loader.js';
+import { scopeLocalStorage } from './scope-storage.js';
 
 export { bridge, i18n };
 
@@ -30,6 +31,9 @@ export { bridge, i18n };
  */
 export async function bootstrap(gameName, baseUrl, configDefaults, onReady) {
   const gameDir = new URL('./', baseUrl).href;
+  const gameId  = new URL('./', baseUrl).pathname.split('/').filter(Boolean).pop();
+  scopeLocalStorage(gameId);
+
   loader.init(gameName, { cover: gameDir + 'assets/cover.svg' });
   loader.setProgress(0.1);
 
