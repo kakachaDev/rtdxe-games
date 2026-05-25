@@ -209,10 +209,10 @@
       animation: hub-drift linear forwards; opacity: 0;
     }
     @keyframes hub-drift {
-      0%   { transform: translate(0, 0); opacity: 0; }
-      6%   { opacity: var(--p-op, 0.06); }
-      88%  { opacity: calc(var(--p-op, 0.06) * 0.4); }
-      100% { transform: translate(var(--p-dx, 200px), var(--p-dy, -20px)); opacity: 0; }
+      0%   { transform: translate(0, 0) rotate(0deg);                              opacity: 0; }
+      14%  {                                                                        opacity: var(--p-op, 0.06); }
+      68%  {                                                                        opacity: var(--p-op, 0.06); }
+      100% { transform: translate(var(--p-dx, 200px), var(--p-dy, -20px)) rotate(var(--p-rot, 22deg)); opacity: 0; }
     }
 
     header, main { position: relative; z-index: 1; }
@@ -511,38 +511,59 @@ main();
   })();
 
   // ── PS-style wireframe particles ──────────────────────────────
+  // Thin strokes, rounded joins — softens the "sharp" look
+  const sw = '0.55', rj = `stroke-linejoin='round' stroke-linecap='round'`;
   const SHAPES = [
-    `data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><circle cx='12' cy='12' r='10' fill='none' stroke='white' stroke-width='1'/></svg>`,
-    `data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><polygon points='12,2 22,12 12,22 2,12' fill='none' stroke='white' stroke-width='1'/></svg>`,
-    `data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><rect x='4' y='4' width='16' height='16' fill='none' stroke='white' stroke-width='1'/></svg>`,
-    `data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><polygon points='12,3 22,21 2,21' fill='none' stroke='white' stroke-width='1'/></svg>`,
-    `data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><polygon points='12,2 20.5,7 20.5,17 12,22 3.5,17 3.5,7' fill='none' stroke='white' stroke-width='1'/></svg>`,
-    `data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><polygon points='12,2 14.6,9.2 22,9.2 16.2,13.6 18.4,21 12,16.6 5.6,21 7.8,13.6 2,9.2 9.4,9.2' fill='none' stroke='white' stroke-width='1'/></svg>`,
+    `data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><circle cx='12' cy='12' r='9.5' fill='none' stroke='white' stroke-width='${sw}'/></svg>`,
+    `data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><circle cx='12' cy='12' r='9.5' fill='none' stroke='white' stroke-width='${sw}'/><circle cx='12' cy='12' r='5' fill='none' stroke='white' stroke-width='${sw}'/></svg>`,
+    `data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><polygon points='12,2 22,12 12,22 2,12' fill='none' stroke='white' stroke-width='${sw}' ${rj}/></svg>`,
+    `data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><rect x='3.5' y='3.5' width='17' height='17' fill='none' stroke='white' stroke-width='${sw}' ${rj}/></svg>`,
+    `data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><polygon points='12,2.5 21.5,20.5 2.5,20.5' fill='none' stroke='white' stroke-width='${sw}' ${rj}/></svg>`,
+    `data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><polygon points='12,2 20.5,7 20.5,17 12,22 3.5,17 3.5,7' fill='none' stroke='white' stroke-width='${sw}' ${rj}/></svg>`,
+    `data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><line x1='12' y1='3' x2='12' y2='21' stroke='white' stroke-width='${sw}' stroke-linecap='round'/><line x1='3' y1='12' x2='21' y2='12' stroke='white' stroke-width='${sw}' stroke-linecap='round'/></svg>`,
   ];
 
+  // Depth layers: far → mid → near
+  // Near = larger, faster, no blur, slightly more visible
+  // Far  = smaller, slower, blurry, almost invisible
+  const DEPTHS = [
+    { w:0.30, szMin:26, szMax:46,  opMin:0.02, opMax:0.05, durMin:70, durMax:105, dxMin:80,  dxMax:200, blur:5   },
+    { w:0.45, szMin:50, szMax:84,  opMin:0.04, opMax:0.09, durMin:38, durMax:68,  dxMin:150, dxMax:310, blur:1.5 },
+    { w:0.25, szMin:86, szMax:128, opMin:0.07, opMax:0.14, durMin:18, durMax:36,  dxMin:240, dxMax:440, blur:0   },
+  ];
+
+  function pickDepth() {
+    const r = Math.random(); let sum = 0;
+    for (const d of DEPTHS) { sum += d.w; if (r < sum) return d; }
+    return DEPTHS[1];
+  }
+
   function spawnParticle() {
-    const shape    = SHAPES[Math.floor(Math.random() * SHAPES.length)];
-    const size     = 44 + Math.random() * 78;         // 44–122px
-    const op       = 0.03 + Math.random() * 0.08;     // 0.03–0.11
-    const dur      = 40 + Math.random() * 50;         // 40–90s
-    const goRight  = Math.random() > 0.5;
-    const dx       = (goRight ? 1 : -1) * (120 + Math.random() * 280); // ±120–400px
-    const dy       = (Math.random() - 0.5) * 80;                        // ±40px vertical
-    const startX   = goRight ? Math.random() * 55 : 45 + Math.random() * 55;
-    const startY   = 5 + Math.random() * 88;
+    const d       = pickDepth();
+    const shape   = SHAPES[Math.floor(Math.random() * SHAPES.length)];
+    const size    = d.szMin + Math.random() * (d.szMax - d.szMin);
+    const op      = d.opMin + Math.random() * (d.opMax - d.opMin);
+    const dur     = d.durMin + Math.random() * (d.durMax - d.durMin);
+    const goRight = Math.random() > 0.5;
+    const dx      = (goRight ? 1 : -1) * (d.dxMin + Math.random() * (d.dxMax - d.dxMin));
+    const dy      = (Math.random() - 0.5) * 70;
+    const rot     = (Math.random() - 0.5) * 65;   // −32…+32 deg rotation over lifetime
+    const startX  = goRight ? Math.random() * 55 : 45 + Math.random() * 55;
+    const startY  = 4 + Math.random() * 89;
+    const blurCss = d.blur ? `blur(${d.blur}px)` : 'none';
 
     const p = document.createElement('img');
     p.className = 'hub-particle';
     p.src = shape;
-    p.style.cssText = `left:${startX}%;top:${startY}%;width:${size}px;height:${size}px;animation-duration:${dur}s;--p-op:${op};--p-dx:${dx}px;--p-dy:${dy}px;`;
+    p.style.cssText = `left:${startX}%;top:${startY}%;width:${size}px;height:${size}px;animation-duration:${dur}s;filter:${blurCss};--p-op:${op};--p-dx:${dx}px;--p-dy:${dy}px;--p-rot:${rot}deg;`;
     document.body.appendChild(p);
     setTimeout(() => p.remove(), dur * 1000 + 500);
   }
 
-  // Pre-seed with particles spread across the screen
-  for (let i = 0; i < 7; i++) setTimeout(spawnParticle, i * 300);
-  // Then maintain a slow trickle
-  setInterval(spawnParticle, 3200);
+  // Pre-seed: spread across screen at staggered depths
+  for (let i = 0; i < 8; i++) setTimeout(spawnParticle, i * 350);
+  // Slow trickle
+  setInterval(spawnParticle, 3000);
 })();
 </script>
 </body>
