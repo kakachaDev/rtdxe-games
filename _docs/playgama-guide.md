@@ -38,8 +38,8 @@ CDN: `https://sdk.playgama.com/playgama-bridge.js`
 ## Initialization Order (Mandatory)
 
 ```js
-// 1. Start loader UI
-loader.init('My Game');
+// 1. Start loader UI (cover is auto-passed by bootstrap.js from assets/cover.svg)
+loader.init('My Game', { cover: './assets/cover.svg' });
 loader.setProgress(0.1);
 
 // 2. Init bridge (loads SDK, waits for Bridge.init callback)
