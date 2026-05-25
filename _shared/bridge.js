@@ -90,6 +90,15 @@ const STUB = {
     showBanner: () => Promise.resolve(),
     hideBanner: () => Promise.resolve(),
   },
+  leaderboard: {
+    setScore: (score) => {
+      const key = 'yg_leaderboard';
+      const prev = JSON.parse(localStorage.getItem(key) || '0');
+      if (score > prev) localStorage.setItem(key, String(score));
+      console.log('[bridge stub] leaderboard score:', score, '(best:', Math.max(score, prev), ')');
+      return Promise.resolve();
+    },
+  },
 };
 
 let B = null;
@@ -198,6 +207,14 @@ const bridge = {
     }
     emit('resume');
     _adPending = false;
+  },
+
+  async submitScore(score) {
+    try {
+      await B.leaderboard?.setScore?.(score);
+    } catch (e) {
+      console.warn('[bridge] leaderboard failed', e);
+    }
   },
 
   async showRewardedAd(onRewarded) {
