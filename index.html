@@ -21,8 +21,8 @@
 
     /* ── Header ── */
     header { padding: 1.8rem 2rem 1.2rem; border-bottom: 1px solid var(--border); display: flex; align-items: baseline; gap: 1rem; }
-    .brand { font-size: 1.6rem; font-weight: 800; letter-spacing: .15em; text-transform: uppercase; }
-    .brand span { color: var(--accent); }
+    .brand { font-size: 1.6rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: rgba(255,255,255,.38); }
+    .brand-x { color: #fff; letter-spacing: .06em; }
     .brand-sub { color: var(--muted); font-size: .85rem; letter-spacing: .05em; }
 
     /* ── Grid ── */
@@ -66,12 +66,34 @@
       width: 36px; height: 36px; border-radius: 8px;
       overflow: hidden; border: 2px solid rgba(255,255,255,.15);
       background: var(--surface);
+      z-index: 1;
     }
     .card-icon img { width: 100%; height: 100%; object-fit: cover; }
     .card-icon-placeholder { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; background: var(--border); }
 
+    /* hover play indicator */
+    .card-play-indicator {
+      position: absolute; inset: 0; z-index: 1;
+      display: flex; align-items: center; justify-content: center;
+      background: rgba(0,0,0,0);
+      transition: background .2s;
+    }
+    .game-card:hover .card-play-indicator { background: rgba(0,0,0,.28); }
+    .card-play-indicator::after {
+      content: '';
+      width: 0; height: 0;
+      border-style: solid;
+      border-width: 11px 0 11px 20px;
+      border-color: transparent transparent transparent rgba(255,255,255,.82);
+      margin-left: 4px;
+      opacity: 0; transform: scale(.7);
+      transition: opacity .2s, transform .2s;
+      filter: drop-shadow(0 2px 8px rgba(0,0,0,.6));
+    }
+    .game-card:hover .card-play-indicator::after { opacity: 1; transform: scale(1); }
+
     /* card body */
-    .card-body { padding: .9rem 1rem .7rem; flex: 1; display: flex; flex-direction: column; gap: .35rem; }
+    .card-body { padding: .9rem 1rem .8rem; flex: 1; display: flex; flex-direction: column; gap: .35rem; }
     .card-title { font-size: 1rem; font-weight: 700; line-height: 1.2; }
     .card-desc { font-size: .78rem; color: var(--muted); line-height: 1.4; flex: 1; }
     .card-meta { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; margin-top: .2rem; }
@@ -83,18 +105,6 @@
     .pill.genre { color: var(--accent2); border-color: rgba(167,139,250,.25); }
     .pill.rating { color: #f59e0b; border-color: rgba(245,158,11,.25); }
     .platforms { display: flex; gap: 4px; margin-left: auto; font-size: .85rem; }
-
-    /* card footer */
-    .card-footer { padding: .5rem 1rem .8rem; }
-    .btn-play {
-      width: 100%; padding: .55em 0;
-      background: var(--accent); color: #fff;
-      border: none; border-radius: 8px;
-      font-size: .9rem; font-weight: 700; cursor: pointer;
-      transition: background .15s;
-      letter-spacing: .03em;
-    }
-    .btn-play:hover { background: #7c72ff; }
 
     /* ── Popup ── */
     .popup-overlay {
@@ -125,7 +135,7 @@
       background: var(--bg); border-radius: 16px 16px 0 0;
       overflow: hidden; position: relative;
     }
-    .popup-cover img { width: 100%; height: 100%; object-fit: cover; }
+    .popup-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .popup-cover-placeholder {
       width: 100%; height: 100%;
       display: flex; align-items: center; justify-content: center;
@@ -133,16 +143,40 @@
       background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
     }
 
-    .popup-body { padding: 1.4rem 1.6rem 1.6rem; }
-    .popup-header { display: flex; align-items: flex-start; gap: 1rem; margin-bottom: 1rem; }
-    .popup-icon { width: 56px; height: 56px; border-radius: 12px; overflow: hidden; flex-shrink: 0; background: var(--border); }
+    /* close button on cover */
+    .popup-close-circle {
+      position: absolute; top: 12px; right: 12px; z-index: 2;
+      width: 34px; height: 34px; border-radius: 50%;
+      background: rgba(0,0,0,.52); backdrop-filter: blur(4px);
+      border: 1px solid rgba(255,255,255,.14);
+      color: rgba(255,255,255,.75); font-size: .95rem;
+      cursor: pointer; display: flex; align-items: center; justify-content: center;
+      transition: background .15s, color .15s;
+      line-height: 1;
+    }
+    .popup-close-circle:hover { background: rgba(0,0,0,.75); color: #fff; }
+
+    .popup-body { padding: 1.2rem 1.6rem 1.6rem; }
+
+    .popup-header {
+      display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem;
+    }
+    .popup-icon { width: 52px; height: 52px; border-radius: 11px; overflow: hidden; flex-shrink: 0; background: var(--border); }
     .popup-icon img { width: 100%; height: 100%; object-fit: cover; }
     .popup-icon-placeholder { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; font-size: 1.8rem; }
-    .popup-title-block { flex: 1; }
-    .popup-title { font-size: 1.3rem; font-weight: 800; line-height: 1.2; }
-    .popup-short { color: var(--muted); font-size: .85rem; margin-top: .25rem; }
-    .popup-close { background: none; border: none; color: var(--muted); font-size: 1.4rem; cursor: pointer; padding: 0 .2rem; line-height: 1; flex-shrink: 0; }
-    .popup-close:hover { color: var(--text); }
+    .popup-title-block { flex: 1; min-width: 0; }
+    .popup-title { font-size: 1.2rem; font-weight: 800; line-height: 1.2; }
+    .popup-short { color: var(--muted); font-size: .82rem; margin-top: .2rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .btn-play-popup {
+      padding: .5em 1.4em;
+      background: var(--accent); color: #fff;
+      border: none; border-radius: 8px;
+      font-size: .9rem; font-weight: 700; cursor: pointer;
+      transition: background .15s; letter-spacing: .03em;
+      white-space: nowrap; flex-shrink: 0;
+    }
+    .btn-play-popup:hover { background: #7c72ff; }
 
     .popup-meta { display: flex; gap: .4rem; flex-wrap: wrap; margin-bottom: 1.2rem; }
 
@@ -156,15 +190,6 @@
     .popup-platforms { display: flex; gap: .5rem; align-items: center; font-size: .85rem; }
     .popup-platforms span { display: flex; align-items: center; gap: .25rem; font-size: .8rem; color: var(--muted); }
 
-    .btn-play-popup {
-      width: 100%; padding: .7em 0; margin-top: 1.2rem;
-      background: var(--accent); color: #fff;
-      border: none; border-radius: 10px;
-      font-size: 1rem; font-weight: 700; cursor: pointer;
-      transition: background .15s; letter-spacing: .03em;
-    }
-    .btn-play-popup:hover { background: #7c72ff; }
-
     .empty { color: var(--muted); font-size: .9rem; padding: 3rem 0; text-align: center; grid-column: 1/-1; }
     .empty code { background: var(--surface); border: 1px solid var(--border); border-radius: 4px; padding: .1em .4em; }
 
@@ -177,16 +202,19 @@
       filter: blur(200px); will-change: left, top;
       transform: translate(-50%, -50%);
     }
+
+    /* PS-style drifting particles */
     .hub-particle {
       position: fixed; pointer-events: none; z-index: 0;
-      animation: hub-float linear forwards; opacity: 0;
+      animation: hub-drift linear forwards; opacity: 0;
     }
-    @keyframes hub-float {
-      0%   { transform: translateY(0) rotate(0deg); opacity: 0; }
-      8%   { opacity: var(--p-op, 0.4); }
-      80%  { opacity: calc(var(--p-op, 0.4) * 0.5); }
-      100% { transform: translateY(-110vh) rotate(320deg); opacity: 0; }
+    @keyframes hub-drift {
+      0%   { transform: translate(0, 0); opacity: 0; }
+      6%   { opacity: var(--p-op, 0.06); }
+      88%  { opacity: calc(var(--p-op, 0.06) * 0.4); }
+      100% { transform: translate(var(--p-dx, 200px), var(--p-dy, -20px)); opacity: 0; }
     }
+
     header, main { position: relative; z-index: 1; }
   </style>
 </head>
@@ -195,7 +223,7 @@
 <div id="hub-grad-layer"></div>
 
 <header>
-  <div class="brand"><span>RTD</span>xE</div>
+  <div class="brand">RTD<span class="brand-x">×</span>E</div>
   <div class="brand-sub">Games</div>
 </header>
 
@@ -207,7 +235,9 @@
 <!-- Popup -->
 <div class="popup-overlay" id="popup-overlay" role="dialog" aria-modal="true">
   <div class="popup" id="popup">
-    <div class="popup-cover" id="popup-cover"></div>
+    <div class="popup-cover" id="popup-cover">
+      <button class="popup-close-circle" id="popup-close" aria-label="Close">✕</button>
+    </div>
     <div class="popup-body">
       <div class="popup-header">
         <div class="popup-icon" id="popup-icon"></div>
@@ -215,7 +245,7 @@
           <div class="popup-title" id="popup-title"></div>
           <div class="popup-short" id="popup-short"></div>
         </div>
-        <button class="popup-close" id="popup-close" aria-label="Close">✕</button>
+        <button class="btn-play-popup" id="popup-play">Play</button>
       </div>
       <div class="popup-meta" id="popup-meta"></div>
       <div class="popup-section" id="popup-desc-section">
@@ -230,7 +260,6 @@
         <h4 id="label-tags">Tags</h4>
         <div class="popup-tags" id="popup-tags"></div>
       </div>
-      <button class="btn-play-popup" id="popup-play">Play</button>
     </div>
   </div>
 </div>
@@ -268,18 +297,6 @@ const PLATFORM_ICON = { desktop: '🖥', mobile: '📱', tv: '📺' };
 // ── Helpers ───────────────────────────────────────────────────
 function t(obj) { return obj?.[lang] || obj?.['en'] || ''; }
 
-function coverFallback(title) {
-  const letter = (title || '?')[0].toUpperCase();
-  return `<div class="card-cover-placeholder">${letter}</div>`;
-}
-
-function imgOrFallback(src, fallbackHtml, cls) {
-  const img = document.createElement('img');
-  img.src = src;
-  img.onerror = () => { img.replaceWith(createEl('div', { innerHTML: fallbackHtml, className: cls })); };
-  return img;
-}
-
 function createEl(tag, props = {}) {
   const el = document.createElement(tag);
   Object.assign(el, props);
@@ -287,34 +304,32 @@ function createEl(tag, props = {}) {
 }
 
 function pill(text, type = '') {
-  const el = createEl('span', { className: 'pill' + (type ? ' ' + type : ''), textContent: text });
-  return el;
+  return createEl('span', { className: 'pill' + (type ? ' ' + type : ''), textContent: text });
 }
 
 // ── Render card ───────────────────────────────────────────────
 function renderCard(id, meta) {
-  const title = t(meta.title) || id;
-  const short = t(meta.shortDescription) || '';
-  const genres = meta.genres || [];
+  const title     = t(meta.title) || id;
+  const short     = t(meta.shortDescription) || '';
+  const genres    = meta.genres || [];
   const platforms = meta.platforms || [];
   const ageRating = meta.ageRating || '';
-  const gameUrl = id + '/';
 
   const card = createEl('div', { className: 'game-card' });
   card.dataset.id = id;
 
   // Cover
   const coverDiv = createEl('div', { className: 'card-cover' });
+
   const coverImg = document.createElement('img');
   coverImg.src = id + '/' + (meta.cover || 'assets/cover.png');
   coverImg.alt = title;
   coverImg.onerror = () => {
-    const fb = createEl('div', { className: 'card-cover-placeholder', textContent: title[0]?.toUpperCase() });
-    coverImg.replaceWith(fb);
+    coverImg.replaceWith(createEl('div', { className: 'card-cover-placeholder', textContent: title[0]?.toUpperCase() }));
   };
   coverDiv.appendChild(coverImg);
 
-  // Icon
+  // Icon badge
   const iconDiv = createEl('div', { className: 'card-icon' });
   const iconImg = document.createElement('img');
   iconImg.src = id + '/' + (meta.icon || 'assets/icon.png');
@@ -322,6 +337,10 @@ function renderCard(id, meta) {
   iconImg.onerror = () => { iconImg.replaceWith(createEl('div', { className: 'card-icon-placeholder', textContent: title[0]?.toUpperCase() })); };
   iconDiv.appendChild(iconImg);
   coverDiv.appendChild(iconDiv);
+
+  // Hover play indicator (CSS-driven)
+  coverDiv.appendChild(createEl('div', { className: 'card-play-indicator' }));
+
   card.appendChild(coverDiv);
 
   // Body
@@ -340,13 +359,6 @@ function renderCard(id, meta) {
   body.appendChild(meta2);
   card.appendChild(body);
 
-  // Footer
-  const footer = createEl('div', { className: 'card-footer' });
-  const btnPlay = createEl('button', { className: 'btn-play', textContent: UI.play });
-  btnPlay.addEventListener('click', (e) => { e.stopPropagation(); window.location.href = gameUrl; });
-  footer.appendChild(btnPlay);
-  card.appendChild(footer);
-
   // Click card → popup
   card.addEventListener('click', () => openPopup(id, meta));
 
@@ -357,20 +369,24 @@ function renderCard(id, meta) {
 let _currentUrl = '';
 
 function openPopup(id, meta) {
-  const title = t(meta.title) || id;
+  const title   = t(meta.title) || id;
   const gameUrl = id + '/';
-  _currentUrl = gameUrl;
+  _currentUrl   = gameUrl;
 
   // Cover
   const coverEl = document.getElementById('popup-cover');
+  // Keep the close button, replace everything else
+  const closeBtn = document.getElementById('popup-close');
   coverEl.innerHTML = '';
+  coverEl.appendChild(closeBtn);
+
   const coverImg = document.createElement('img');
   coverImg.src = id + '/' + (meta.cover || 'assets/cover.png');
   coverImg.alt = title;
   coverImg.onerror = () => {
     coverImg.replaceWith(createEl('div', { className: 'popup-cover-placeholder', textContent: title[0]?.toUpperCase() }));
   };
-  coverEl.appendChild(coverImg);
+  coverEl.insertBefore(coverImg, closeBtn);
 
   // Icon
   const iconEl = document.getElementById('popup-icon');
@@ -384,6 +400,9 @@ function openPopup(id, meta) {
   document.getElementById('popup-title').textContent = title;
   document.getElementById('popup-short').textContent = t(meta.shortDescription) || '';
 
+  // Play button text
+  document.getElementById('popup-play').textContent = UI.play;
+
   // Meta pills
   const metaEl = document.getElementById('popup-meta');
   metaEl.innerHTML = '';
@@ -391,7 +410,7 @@ function openPopup(id, meta) {
   if (meta.ageRating) metaEl.appendChild(pill(meta.ageRating, 'rating'));
   if ((meta.platforms || []).length) {
     const plat = createEl('div', { className: 'popup-platforms' });
-    (meta.platforms).forEach(p => {
+    meta.platforms.forEach(p => {
       if (PLATFORM_ICON[p]) plat.appendChild(createEl('span', { innerHTML: `${PLATFORM_ICON[p]} ${UI.platforms[p] || p}` }));
     });
     metaEl.appendChild(plat);
@@ -399,8 +418,8 @@ function openPopup(id, meta) {
 
   // Labels
   document.getElementById('label-about').textContent = UI.about;
-  document.getElementById('label-how').textContent = UI.howToPlay;
-  document.getElementById('label-tags').textContent = UI.tags;
+  document.getElementById('label-how').textContent   = UI.howToPlay;
+  document.getElementById('label-tags').textContent  = UI.tags;
 
   // Text sections
   const desc = t(meta.description);
@@ -416,9 +435,6 @@ function openPopup(id, meta) {
   const tags = meta.tags || [];
   tags.forEach(tg => tagsEl.appendChild(createEl('span', { className: 'tag', textContent: tg })));
   document.getElementById('popup-tags-section').style.display = tags.length ? '' : 'none';
-
-  // Play button
-  document.getElementById('popup-play').textContent = UI.play;
 
   const overlay = document.getElementById('popup-overlay');
   overlay.classList.add('open');
@@ -442,7 +458,6 @@ async function loadMeta(id) {
     if (!res.ok) throw new Error(res.status);
     return await res.json();
   } catch {
-    // Fallback: minimal meta from id
     return { title: { en: id, ru: id }, genres: [], platforms: ['desktop', 'mobile'] };
   }
 }
@@ -464,6 +479,8 @@ main();
 // ── Hub background ────────────────────────────────────────────
 (function initHubBg() {
   const layer = document.getElementById('hub-grad-layer');
+
+  // Gradient blobs
   const BLOBS = [
     { color:'#00b8a9,#004d40', size:820, x:8,  y:15, sx:0.25, sy:0.18, op:0.22 },
     { color:'#d500ff,#4a0072', size:750, x:72, y:55, sx:-0.2, sy:0.3,  op:0.18 },
@@ -474,12 +491,7 @@ main();
   const blobs = BLOBS.map(cfg => {
     const d = document.createElement('div');
     d.className = 'hub-blob';
-    d.style.background = `radial-gradient(circle, ${cfg.color})`;
-    d.style.width  = cfg.size + 'px';
-    d.style.height = cfg.size + 'px';
-    d.style.left   = cfg.x + '%';
-    d.style.top    = cfg.y + '%';
-    d.style.opacity = cfg.op;
+    d.style.cssText = `background:radial-gradient(circle,${cfg.color});width:${cfg.size}px;height:${cfg.size}px;left:${cfg.x}%;top:${cfg.y}%;opacity:${cfg.op};`;
     layer.appendChild(d);
     return { el: d, ...cfg, cx: cfg.x, cy: cfg.y };
   });
@@ -493,41 +505,44 @@ main();
       if (b.cy < 4)  b.sy =  Math.abs(b.sy);
       b.el.style.left = b.cx + '%';
       b.el.style.top  = b.cy + '%';
-      const opa = b.op + Math.sin(Date.now() * 0.0006 + b.size) * 0.06;
-      b.el.style.opacity = Math.min(0.38, Math.max(0.08, opa));
+      b.el.style.opacity = Math.min(0.38, Math.max(0.08, b.op + Math.sin(Date.now() * 0.0006 + b.size) * 0.06));
     });
     requestAnimationFrame(tick);
   })();
 
-  const HUB_SVGS = [
-    `data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><polygon points='12,2 15.1,8.3 22,9.3 17,14.1 18.2,21 12,17.8 5.8,21 7,14.1 2,9.3 8.9,8.3' fill='white'/></svg>`,
-    `data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><polygon points='12,2 22,12 12,22 2,12' fill='white'/></svg>`,
-    `data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><polygon points='12,3 22,21 2,21' fill='white'/></svg>`,
-    `data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><circle cx='12' cy='12' r='10' fill='white'/></svg>`,
-    `data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><polygon points='12,2 20.5,7 20.5,17 12,22 3.5,17 3.5,7' fill='white'/></svg>`,
-    `data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><polygon points='5,2 19,12 5,22' fill='white'/></svg>`,
-    `data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><rect x='10' y='2' width='4' height='20' fill='white'/><rect x='2' y='10' width='20' height='4' fill='white'/></svg>`,
+  // ── PS-style wireframe particles ──────────────────────────────
+  const SHAPES = [
+    `data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><circle cx='12' cy='12' r='10' fill='none' stroke='white' stroke-width='1'/></svg>`,
+    `data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><polygon points='12,2 22,12 12,22 2,12' fill='none' stroke='white' stroke-width='1'/></svg>`,
+    `data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><rect x='4' y='4' width='16' height='16' fill='none' stroke='white' stroke-width='1'/></svg>`,
+    `data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><polygon points='12,3 22,21 2,21' fill='none' stroke='white' stroke-width='1'/></svg>`,
+    `data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><polygon points='12,2 20.5,7 20.5,17 12,22 3.5,17 3.5,7' fill='none' stroke='white' stroke-width='1'/></svg>`,
+    `data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><polygon points='12,2 14.6,9.2 22,9.2 16.2,13.6 18.4,21 12,16.6 5.6,21 7.8,13.6 2,9.2 9.4,9.2' fill='none' stroke='white' stroke-width='1'/></svg>`,
   ];
-  // depth: 0=near, 1=mid, 2=far
-  const HUB_DEPTHS = [
-    { prob: 0.25, min: 22, max: 32, minOp: 0.6, maxOp: 0.85, blur: 0,  minDur: 14, maxDur: 20 },
-    { prob: 0.40, min: 14, max: 22, minOp: 0.3, maxOp: 0.5,  blur: 1,  minDur: 18, maxDur: 26 },
-    { prob: 0.35, min:  7, max: 14, minOp: 0.1, maxOp: 0.25, blur: 3,  minDur: 22, maxDur: 32 },
-  ];
-  setInterval(() => {
-    const rnd = Math.random();
-    let d = HUB_DEPTHS[2]; let cum = 0;
-    for (const dep of HUB_DEPTHS) { cum += dep.prob; if (rnd < cum) { d = dep; break; } }
-    const size = d.min + Math.random() * (d.max - d.min);
-    const op   = d.minOp + Math.random() * (d.maxOp - d.minOp);
-    const dur  = d.minDur + Math.random() * (d.maxDur - d.minDur);
+
+  function spawnParticle() {
+    const shape    = SHAPES[Math.floor(Math.random() * SHAPES.length)];
+    const size     = 44 + Math.random() * 78;         // 44–122px
+    const op       = 0.03 + Math.random() * 0.08;     // 0.03–0.11
+    const dur      = 40 + Math.random() * 50;         // 40–90s
+    const goRight  = Math.random() > 0.5;
+    const dx       = (goRight ? 1 : -1) * (120 + Math.random() * 280); // ±120–400px
+    const dy       = (Math.random() - 0.5) * 80;                        // ±40px vertical
+    const startX   = goRight ? Math.random() * 55 : 45 + Math.random() * 55;
+    const startY   = 5 + Math.random() * 88;
+
     const p = document.createElement('img');
     p.className = 'hub-particle';
-    p.src = HUB_SVGS[Math.floor(Math.random() * HUB_SVGS.length)];
-    p.style.cssText = `left:${Math.random()*100}%;bottom:${Math.random()*30}%;width:${size}px;height:${size}px;animation-duration:${dur}s;filter:brightness(0) invert(1) blur(${d.blur}px);--p-op:${op};`;
+    p.src = shape;
+    p.style.cssText = `left:${startX}%;top:${startY}%;width:${size}px;height:${size}px;animation-duration:${dur}s;--p-op:${op};--p-dx:${dx}px;--p-dy:${dy}px;`;
     document.body.appendChild(p);
     setTimeout(() => p.remove(), dur * 1000 + 500);
-  }, 280);
+  }
+
+  // Pre-seed with particles spread across the screen
+  for (let i = 0; i < 7; i++) setTimeout(spawnParticle, i * 300);
+  // Then maintain a slow trickle
+  setInterval(spawnParticle, 3200);
 })();
 </script>
 </body>
