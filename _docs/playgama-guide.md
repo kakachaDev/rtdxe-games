@@ -107,6 +107,8 @@ if (data) {
 
 In local dev (no SDK), saves go to `localStorage` under key `yg_{key}`.
 
+**localStorage collision fix:** The dev stub uses a single `localStorage` namespace for all games. `_shared/scope-storage.js` patches `Storage.prototype` to scope `yg_*` keys per-game (`yg_progress` → `yg_flag-mines_progress`). Called automatically from `bootstrap.js` before `bridge.init()`. Does not touch `bridge.js`.
+
 ---
 
 ## Pause / Resume Events
@@ -224,3 +226,30 @@ This means local dev works seamlessly without any SDK setup.
 | Ad fired mid-game | Interstitial triggered without checking game state | Only show ads from game-over or menu screens |
 | Language wrong | `bridge.getLanguage()` called before `bridge.init()` | Always init bridge first |
 | Rewarded ad gives reward on close | Callback placed after `showRewardedAd()` instead of inside it | Reward callback is the argument to `showRewardedAd(callback)` |
+| Interstitial fires before game-over screen | `bridge.onSessionEnd()` called immediately on game-over | Call it inside the Restart callback — after player decides to retry |
+| Multiple games share same localStorage in dev | `yg_progress` key used by all games via stub | `scope-storage.js` patches Storage.prototype per-game; auto-applied by `bootstrap.js` |
+
+---
+
+## Analytics (Yandex Metrica)
+
+`_shared/analytics.js` — тонкая обёртка над Яндекс.Метрикой. Активируется через `config.json`:
+
+```json
+"analytics": { "ymCounterId": 12345678 }
+```
+
+Если ID = 0 — полный no-op (ничего не загружается, все `track()` молча игнорируются).  
+`bootstrap.js` вызывает `analytics.init(cfg.analytics?.ymCounterId)` автоматически.
+
+```js
+import { analytics } from '../_shared/bootstrap.js';
+
+// Fire a named goal with optional params
+analytics.track('level_complete', { level: 5, time: 42, score: 1200 });
+analytics.track('level_fail',     { level: 5, score: 800 });
+analytics.track('level_start',    { level: 6 });
+analytics.track('revive_used',    { level: 5 });
+```
+
+Создать счётчик: **metrika.yandex.ru** → добавить счётчик → домен → получить ID.
