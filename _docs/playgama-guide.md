@@ -12,9 +12,26 @@ CDN: `https://sdk.playgama.com/playgama-bridge.js`
 `_shared/bridge.js` is a thin wrapper around the Playgama Bridge SDK that:
 - Loads SDK from CDN on `bridge.init()`, falls back to a stub if unavailable (for local dev)
 - Fires `pause` / `resume` events on ad show/hide and tab visibility change
-- Provides a simple API for saves, ads, and language
+- Provides a simple API for saves, ads, language, and leaderboards
+- Dev stub shows visual DOM overlay for interstitial/rewarded ads (click to dismiss)
 
 **Always import bridge, never use the global `Bridge` directly.**
+
+### Full API reference
+
+| Method | Description |
+|---|---|
+| `bridge.init(adsConfig)` | Load SDK, set up visibilitychange, optional sticky banner |
+| `bridge.gameReady()` | Signal game is playable (call via `loader.setBridgeReady`) |
+| `bridge.getLanguage()` | Returns ISO 639-1 code: `'ru'`, `'en'`, etc. |
+| `bridge.saveProgress(data)` | Persist save object |
+| `bridge.loadProgress()` | Load save object (null if none) |
+| `bridge.onSessionEnd()` | Call on game-over — shows interstitial if cooldown elapsed |
+| `bridge.onLevelComplete(n)` | Call on level complete — shows interstitial every N levels |
+| `bridge.showRewardedAd(cb)` | Show rewarded ad; `cb()` fires only if watched to end |
+| `bridge.submitScore(score)` | Submit score to leaderboard |
+| `bridge.on('pause', fn)` | Register pause handler |
+| `bridge.on('resume', fn)` | Register resume handler |
 
 ---
 
@@ -169,12 +186,29 @@ For Yandex Games specifically, `Bridge.player.language` is set to the Yandex int
 
 ---
 
+## Leaderboards
+
+Submit the player's score at the end of a level or game session:
+
+```js
+// After bridge.init() is complete
+await bridge.submitScore(score); // number — higher is better
+```
+
+- Calls `B.leaderboard.setScore(score)` on the Playgama SDK.
+- In local dev (stub): saves best score to `localStorage` under `yg_leaderboard` and logs it.
+- Call once per session, at the natural end point (level complete, game over).
+- The SDK typically requires the player to be logged in; bridge silently swallows errors if not.
+
+---
+
 ## Local Development (No SDK)
 
 When the SDK fails to load (e.g., file:// or localhost without the CDN), `bridge.js` uses a stub:
 - `saveProgress` / `loadProgress` → `localStorage`
 - `getLanguage()` → `navigator.language`
-- `showAd()` / `showRewardedAd()` → resolves immediately (no actual ad)
+- `showAd()` / `showRewardedAd()` → visual DOM overlay (click to dismiss/reward)
+- `submitScore()` → saves best to `localStorage`, logs to console
 - `gameReady()` → no-op
 
 This means local dev works seamlessly without any SDK setup.
