@@ -29,7 +29,8 @@ export { bridge, i18n };
  * @param {function} onReady      Async callback({ cfg, bridge, i18n, lang })
  */
 export async function bootstrap(gameName, baseUrl, configDefaults, onReady) {
-  loader.init(gameName);
+  const gameDir = new URL('./', baseUrl).href;
+  loader.init(gameName, { cover: gameDir + 'assets/cover.svg' });
   loader.setProgress(0.1);
 
   const cfg = await loadConfig(baseUrl, configDefaults);

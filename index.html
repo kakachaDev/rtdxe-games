@@ -100,8 +100,9 @@
     .popup-overlay {
       position: fixed; inset: 0; z-index: 1000;
       background: rgba(5,5,10,.85); backdrop-filter: blur(6px);
-      display: flex; align-items: center; justify-content: center;
+      display: flex; align-items: flex-start; justify-content: center;
       padding: 1rem;
+      overflow-y: auto;
       opacity: 0; pointer-events: none;
       transition: opacity .2s;
     }
@@ -112,10 +113,10 @@
       border: 1px solid var(--border);
       border-radius: 16px;
       width: 100%; max-width: 620px;
-      max-height: 90vh;
-      overflow-y: auto;
+      margin: auto;
       transform: translateY(16px);
       transition: transform .2s;
+      flex-shrink: 0;
     }
     .popup-overlay.open .popup { transform: translateY(0); }
 
@@ -178,13 +179,12 @@
     }
     .hub-particle {
       position: fixed; pointer-events: none; z-index: 0;
-      bottom: -60px; font-size: 22px;
       animation: hub-float linear forwards; opacity: 0;
     }
     @keyframes hub-float {
       0%   { transform: translateY(0) rotate(0deg); opacity: 0; }
-      8%   { opacity: 0.4; }
-      85%  { opacity: 0.2; }
+      8%   { opacity: var(--p-op, 0.4); }
+      80%  { opacity: calc(var(--p-op, 0.4) * 0.5); }
       100% { transform: translateY(-110vh) rotate(320deg); opacity: 0; }
     }
     header, main, .popup-overlay { position: relative; z-index: 1; }
@@ -499,17 +499,35 @@ main();
     requestAnimationFrame(tick);
   })();
 
-  const ICONS = ['🎮','👾','💾','⚡','◆','■','●','▀','🕹️','📀'];
-  const COLS  = ['#00b8a9','#d500ff','#ff6b35','#00e5ff','#bfff00'];
+  const HUB_SVGS = [
+    `data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><polygon points='12,2 15.1,8.3 22,9.3 17,14.1 18.2,21 12,17.8 5.8,21 7,14.1 2,9.3 8.9,8.3' fill='white'/></svg>`,
+    `data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><polygon points='12,2 22,12 12,22 2,12' fill='white'/></svg>`,
+    `data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><polygon points='12,3 22,21 2,21' fill='white'/></svg>`,
+    `data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><circle cx='12' cy='12' r='10' fill='white'/></svg>`,
+    `data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><polygon points='12,2 20.5,7 20.5,17 12,22 3.5,17 3.5,7' fill='white'/></svg>`,
+    `data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><polygon points='5,2 19,12 5,22' fill='white'/></svg>`,
+    `data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><rect x='10' y='2' width='4' height='20' fill='white'/><rect x='2' y='10' width='20' height='4' fill='white'/></svg>`,
+  ];
+  // depth: 0=near, 1=mid, 2=far
+  const HUB_DEPTHS = [
+    { prob: 0.25, min: 22, max: 32, minOp: 0.6, maxOp: 0.85, blur: 0,  minDur: 14, maxDur: 20 },
+    { prob: 0.40, min: 14, max: 22, minOp: 0.3, maxOp: 0.5,  blur: 1,  minDur: 18, maxDur: 26 },
+    { prob: 0.35, min:  7, max: 14, minOp: 0.1, maxOp: 0.25, blur: 3,  minDur: 22, maxDur: 32 },
+  ];
   setInterval(() => {
-    const p = document.createElement('div');
+    const rnd = Math.random();
+    let d = HUB_DEPTHS[2]; let cum = 0;
+    for (const dep of HUB_DEPTHS) { cum += dep.prob; if (rnd < cum) { d = dep; break; } }
+    const size = d.min + Math.random() * (d.max - d.min);
+    const op   = d.minOp + Math.random() * (d.maxOp - d.minOp);
+    const dur  = d.minDur + Math.random() * (d.maxDur - d.minDur);
+    const p = document.createElement('img');
     p.className = 'hub-particle';
-    const dur = 8 + Math.random() * 10;
-    p.textContent = ICONS[Math.floor(Math.random() * ICONS.length)];
-    p.style.cssText = `left:${Math.random()*100}%;bottom:${Math.random()*30}%;font-size:${16+Math.random()*18}px;animation-duration:${dur}s;color:${COLS[Math.floor(Math.random()*COLS.length)]};`;
+    p.src = HUB_SVGS[Math.floor(Math.random() * HUB_SVGS.length)];
+    p.style.cssText = `left:${Math.random()*100}%;bottom:${Math.random()*30}%;width:${size}px;height:${size}px;animation-duration:${dur}s;filter:brightness(0) invert(1) blur(${d.blur}px);--p-op:${op};`;
     document.body.appendChild(p);
     setTimeout(() => p.remove(), dur * 1000 + 500);
-  }, 250);
+  }, 280);
 })();
 </script>
 </body>

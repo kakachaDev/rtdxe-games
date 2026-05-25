@@ -1,9 +1,9 @@
 /**
  * RTDxE Cartridge Loading Screen
  * Usage:
- *   loader.init('My Game');         // call early (auto-mounts on DOMContentLoaded)
+ *   loader.init('My Game', { cover: './assets/cover.svg' });
  *   loader.setProgress(0..1);
- *   await loader.complete();        // fades out + calls Bridge.game.ready()
+ *   await loader.complete();
  */
 
 const STYLE = `
@@ -26,17 +26,17 @@ const STYLE = `
     filter: blur(180px); will-change: transform;
   }
 
-  /* particles */
+  /* depth particles */
   .rtdxe-particle {
-    position: fixed; bottom: -50px; pointer-events: none; z-index: 1;
+    position: fixed; pointer-events: none; z-index: 1;
     animation: rtdxe-float linear forwards;
     opacity: 0;
   }
   @keyframes rtdxe-float {
-    0%   { transform: translateY(0) rotate(0deg); opacity: 0; }
-    8%   { opacity: 0.55; }
-    80%  { opacity: 0.3; }
-    100% { transform: translateY(-120vh) rotate(360deg); opacity: 0; }
+    0%   { transform: translateY(0) rotate(0deg) scale(1); opacity: 0; }
+    8%   { opacity: var(--p-op); }
+    80%  { opacity: calc(var(--p-op) * 0.5); }
+    100% { transform: translateY(-120vh) rotate(360deg) scale(0.8); opacity: 0; }
   }
 
   /* cartridge */
@@ -57,16 +57,25 @@ const STYLE = `
   #rtdxe-label {
     background: rgba(32,34,46,0.96);
     margin: 18px 18px 22px;
-    padding: 20px 16px;
     border-radius: 8px;
     box-shadow: inset 0 0 0 1px #44445a, 0 4px 10px rgba(0,0,0,0.3);
     min-height: 130px;
-    display: flex; flex-direction: column; justify-content: space-between;
+    overflow: hidden;
+    position: relative;
+  }
+  #rtdxe-label-cover {
+    width: 100%; height: 90px;
+    object-fit: cover; display: block;
+    opacity: 0.55;
+  }
+  #rtdxe-label-cover.hidden { display: none; }
+  #rtdxe-label-inner {
+    padding: 14px 16px 16px;
   }
   #rtdxe-game-name {
     font-size: clamp(18px, 5vw, 24px); font-weight: bold;
     color: #f0f0f0; text-align: center; letter-spacing: 2px;
-    text-transform: uppercase; margin-bottom: 14px;
+    text-transform: uppercase; margin-bottom: 10px;
     text-shadow: 0 0 8px rgba(0,184,169,0.3);
   }
   .rtdxe-meta { font-size: 12px; color: #a0a0b8; margin-bottom: 5px; }
@@ -101,7 +110,24 @@ const STATUS_MSGS = [
   '[OK] Ready!',
 ];
 
-const PARTICLES = ['🎮','👾','💾','⚡','◆','■','●','▀','🕹️','📀'];
+// White SVG icon data URIs for depth particles
+const PARTICLE_SVGS = [
+  // star
+  `data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><polygon points='12,2 15.1,8.3 22,9.3 17,14.1 18.2,21 12,17.8 5.8,21 7,14.1 2,9.3 8.9,8.3' fill='white'/></svg>`,
+  // diamond
+  `data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><polygon points='12,2 22,12 12,22 2,12' fill='white'/></svg>`,
+  // triangle
+  `data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><polygon points='12,3 22,21 2,21' fill='white'/></svg>`,
+  // circle
+  `data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><circle cx='12' cy='12' r='10' fill='white'/></svg>`,
+  // hexagon
+  `data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><polygon points='12,2 20.5,7 20.5,17 12,22 3.5,17 3.5,7' fill='white'/></svg>`,
+  // play button
+  `data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><polygon points='5,2 19,12 5,22' fill='white'/></svg>`,
+  // cross / plus
+  `data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><rect x='10' y='2' width='4' height='20' fill='white'/><rect x='2' y='10' width='20' height='4' fill='white'/></svg>`,
+];
+
 const BLOB_CFGS = [
   { color:'#00b8a9,#004d40', size:750, x:10, y:20, sx:0.3, sy:0.2, op:0.32 },
   { color:'#d500ff,#4a0072', size:700, x:70, y:60, sx:-0.25,sy:0.35,op:0.28 },
@@ -110,7 +136,14 @@ const BLOB_CFGS = [
   { color:'#bfff00,#3e4d00', size:900, x:25, y:45, sx:0.15,sy:0.25,op:0.26 },
 ];
 
-function _inject(gameName = '') {
+// depth: 0=near, 1=mid, 2=far
+const DEPTH_CONFIGS = [
+  { prob: 0.25, minSize: 22, maxSize: 32, minOp: 0.65, maxOp: 0.85, blur: 0,  minDur: 14, maxDur: 20 },
+  { prob: 0.40, minSize: 14, maxSize: 22, minOp: 0.35, maxOp: 0.55, blur: 1,  minDur: 18, maxDur: 26 },
+  { prob: 0.35, minSize:  7, maxSize: 14, minOp: 0.12, maxOp: 0.28, blur: 3,  minDur: 22, maxDur: 32 },
+];
+
+function _inject(gameName = '', opts = {}) {
   const style = document.createElement('style');
   style.textContent = STYLE;
   document.head.appendChild(style);
@@ -139,46 +172,65 @@ function _inject(gameName = '') {
   // Animate blobs
   ;(function animBlobs() {
     blobs.forEach(b => {
-      b.cx += b.sx * 0.08; b.cy += b.sy * 0.08;
+      b.cx += b.sx * 0.06; b.cy += b.sy * 0.06;
       if (b.cx > 95) b.sx = -Math.abs(b.sx);
       if (b.cx < 5)  b.sx =  Math.abs(b.sx);
       if (b.cy > 90) b.sy = -Math.abs(b.sy);
       if (b.cy < 5)  b.sy =  Math.abs(b.sy);
       b.el.style.left = b.cx + '%';
       b.el.style.top  = b.cy + '%';
-      const opa = b.op + Math.sin(Date.now() * 0.0008 + b.size) * 0.1;
+      const opa = b.op + Math.sin(Date.now() * 0.0006 + b.size) * 0.08;
       b.el.style.opacity = Math.min(0.55, Math.max(0.15, opa));
     });
     if (document.getElementById('rtdxe-loader')) requestAnimationFrame(animBlobs);
   })();
 
-  // Particles
+  // Depth particles
   const spawnParticle = () => {
     if (!document.getElementById('rtdxe-loader')) return;
-    const p = document.createElement('div');
+    // Pick depth
+    const rnd = Math.random();
+    let depthCfg = DEPTH_CONFIGS[2];
+    let cumProb = 0;
+    for (const d of DEPTH_CONFIGS) {
+      cumProb += d.prob;
+      if (rnd < cumProb) { depthCfg = d; break; }
+    }
+    const size = depthCfg.minSize + Math.random() * (depthCfg.maxSize - depthCfg.minSize);
+    const op   = depthCfg.minOp   + Math.random() * (depthCfg.maxOp   - depthCfg.minOp);
+    const dur  = depthCfg.minDur  + Math.random() * (depthCfg.maxDur  - depthCfg.minDur);
+    const icon = PARTICLE_SVGS[Math.floor(Math.random() * PARTICLE_SVGS.length)];
+
+    const p = document.createElement('img');
+    p.src = icon;
     p.className = 'rtdxe-particle';
-    p.textContent = PARTICLES[Math.floor(Math.random() * PARTICLES.length)];
-    const dur = 7 + Math.random() * 9;
     p.style.cssText = `
       left:${Math.random() * 100}%;
-      bottom:${Math.random() * 40}%;
-      font-size:${20 + Math.random() * 24}px;
+      bottom:${Math.random() * 30}%;
+      width:${size}px; height:${size}px;
       animation-duration:${dur}s;
-      color:${['#00b8a9','#d500ff','#ff6b35','#00e5ff','#bfff00'][Math.floor(Math.random()*5)]};
+      filter: brightness(0) invert(1) blur(${depthCfg.blur}px);
+      --p-op: ${op};
     `;
     el.appendChild(p);
     setTimeout(() => p.remove(), dur * 1000 + 200);
   };
-  const pInterval = setInterval(spawnParticle, 200);
+  const pInterval = setInterval(spawnParticle, 280);
 
   // Cartridge
   const cart = document.createElement('div');
   cart.id = 'rtdxe-cart';
+
+  const coverHtml = opts.cover
+    ? `<img id="rtdxe-label-cover" src="${opts.cover}" alt="" draggable="false">`
+    : `<img id="rtdxe-label-cover" class="hidden" alt="">`;
+
   cart.innerHTML = `
     <div id="rtdxe-groove"></div>
     <div id="rtdxe-label">
-      <div id="rtdxe-game-name">${gameName || 'Loading'}</div>
-      <div>
+      ${coverHtml}
+      <div id="rtdxe-label-inner">
+        <div id="rtdxe-game-name">${gameName || 'Loading'}</div>
         <div class="rtdxe-meta"><strong>By:</strong> RTDxE</div>
         <div id="rtdxe-status-msg">[LOAD] Initializing...</div>
       </div>
@@ -192,6 +244,12 @@ function _inject(gameName = '') {
   `;
   el.appendChild(cart);
   document.body.appendChild(el);
+
+  // Hide cover image if it fails to load
+  const coverImg = document.getElementById('rtdxe-label-cover');
+  if (coverImg && !coverImg.classList.contains('hidden')) {
+    coverImg.onerror = () => coverImg.classList.add('hidden');
+  }
 
   return { el, pInterval };
 }
@@ -207,11 +265,11 @@ function _updateStatus(pct) {
 }
 
 const loader = {
-  init(gameName = '') {
+  init(gameName = '', opts = {}) {
     if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', () => { _state = _inject(gameName); });
+      document.addEventListener('DOMContentLoaded', () => { _state = _inject(gameName, opts); });
     } else {
-      _state = _inject(gameName);
+      _state = _inject(gameName, opts);
     }
     return this;
   },
