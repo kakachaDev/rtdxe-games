@@ -56,11 +56,11 @@ const STYLE = `
   }
   #rtdxe-label {
     background: rgba(32,34,46,0.96);
-    margin: 18px 18px 22px;
-    padding: 20px 16px;
+    margin: 20px 20px 24px;
+    padding: 22px 18px;
     border-radius: 8px;
     box-shadow: inset 0 0 0 1px #44445a, 0 4px 10px rgba(0,0,0,0.3);
-    min-height: 130px;
+    height: 180px;
     display: flex; flex-direction: column; justify-content: space-between;
     overflow: hidden;
     position: relative;
@@ -78,22 +78,22 @@ const STYLE = `
     position: relative; z-index: 1;
   }
   #rtdxe-game-name {
-    font-size: clamp(18px, 5vw, 24px); font-weight: bold;
+    font-size: clamp(20px, 5vw, 26px); font-weight: bold;
     color: #f0f0f0; text-align: center; letter-spacing: 2px;
-    text-transform: uppercase; margin-bottom: 10px;
+    text-transform: uppercase; margin-bottom: 18px;
     text-shadow: 0 0 8px rgba(0,184,169,0.3);
     position: relative; z-index: 1;
   }
-  .rtdxe-meta { font-size: 12px; color: #a0a0b8; margin-bottom: 5px; }
+  .rtdxe-meta { font-size: 13px; color: #b0b0c0; margin-bottom: 6px; }
   .rtdxe-meta strong { color: #00e6d0; font-weight: normal; }
-  #rtdxe-status-msg { color: #b8da55; font-size: 12px; }
   #rtdxe-progress-section {
-    padding: 16px 18px 12px;
+    padding: 20px 20px 12px;
     background: #181a24;
   }
   #rtdxe-bar-row {
-    display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;
+    display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;
   }
+  #rtdxe-status-msg { color: #bada55; font-size: 13px; font-family: monospace; }
   #rtdxe-bar-wrap {
     background: #0a0a10; height: 2px; border-radius: 30px; overflow: hidden;
     box-shadow: inset 0 1px 3px #000;
@@ -231,6 +231,10 @@ function _inject(gameName = '', opts = {}) {
     ? `<img id="rtdxe-label-cover" src="${opts.cover}" alt="" draggable="false">`
     : `<img id="rtdxe-label-cover" class="hidden" alt="">`;
 
+  const versionLine = opts.version
+    ? `<div class="rtdxe-meta"><strong>Build:</strong> ${opts.version}</div>`
+    : '';
+
   cart.innerHTML = `
     <div id="rtdxe-groove"></div>
     <div id="rtdxe-label">
@@ -238,11 +242,12 @@ function _inject(gameName = '', opts = {}) {
       <div id="rtdxe-game-name">${gameName || 'Loading'}</div>
       <div id="rtdxe-label-inner">
         <div class="rtdxe-meta"><strong>By:</strong> RTDxE</div>
-        <div id="rtdxe-status-msg">[LOAD] Initializing...</div>
+        ${versionLine}
       </div>
     </div>
     <div id="rtdxe-progress-section">
       <div id="rtdxe-bar-row">
+        <span id="rtdxe-status-msg">[LOAD] Initializing...</span>
         <span id="rtdxe-pct">0%</span>
       </div>
       <div id="rtdxe-bar-wrap"><div id="rtdxe-bar"></div></div>
@@ -288,6 +293,19 @@ const loader = {
     if (bar) bar.style.width = pct + '%';
     if (pctEl) pctEl.textContent = pct + '%';
     _updateStatus(pct);
+  },
+
+  setVersion(v) {
+    let el = document.getElementById('rtdxe-build-line');
+    if (!el) {
+      const inner = document.getElementById('rtdxe-label-inner');
+      if (!inner) return;
+      el = document.createElement('div');
+      el.id = 'rtdxe-build-line';
+      el.className = 'rtdxe-meta';
+      inner.appendChild(el);
+    }
+    el.innerHTML = `<strong>Build:</strong> ${v}`;
   },
 
   setBridgeReady(fn) { _bridgeReady = fn; },

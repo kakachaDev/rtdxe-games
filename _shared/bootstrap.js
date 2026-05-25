@@ -39,6 +39,7 @@ export async function bootstrap(gameName, baseUrl, configDefaults, onReady) {
   loader.setProgress(0.1);
 
   const cfg = await loadConfig(baseUrl, configDefaults);
+  if (cfg.version) loader.setVersion(cfg.version);
   loader.setProgress(0.3);
 
   analytics.init(cfg.analytics?.ymCounterId);
