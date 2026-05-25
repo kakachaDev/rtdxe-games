@@ -35,6 +35,47 @@ function loadScript(src) {
   });
 }
 
+function _stubAdOverlay(type, resolve) {
+  const isRewarded = type === 'rewarded';
+  const el = document.createElement('div');
+  el.style.cssText = [
+    'position:fixed;inset:0;z-index:99999',
+    'background:rgba(0,0,0,0.82)',
+    'display:flex;flex-direction:column;align-items:center;justify-content:center',
+    'font-family:system-ui,sans-serif;color:#fff;gap:16px',
+  ].join(';');
+
+  el.innerHTML = `
+    <div style="font-size:0.7rem;letter-spacing:2px;opacity:0.5;text-transform:uppercase">Dev stub</div>
+    <div style="width:320px;max-width:90vw;aspect-ratio:16/9;background:#1a1a2e;border:2px dashed #6c63ff;
+                border-radius:8px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px">
+      <div style="font-size:2rem">${isRewarded ? '🎁' : '📢'}</div>
+      <div style="font-size:0.9rem;opacity:0.7">${isRewarded ? 'Rewarded Ad' : 'Interstitial Ad'}</div>
+    </div>
+    ${isRewarded ? `
+      <div style="display:flex;gap:10px">
+        <button id="_stub_watch" style="padding:10px 24px;background:#6c63ff;color:#fff;border:none;
+          border-radius:8px;cursor:pointer;font-size:0.9rem;font-weight:600">Watch ✓</button>
+        <button id="_stub_skip" style="padding:10px 24px;background:#333;color:#aaa;border:none;
+          border-radius:8px;cursor:pointer;font-size:0.9rem">Skip</button>
+      </div>
+    ` : `
+      <button id="_stub_close" style="padding:10px 28px;background:#333;color:#fff;border:none;
+        border-radius:8px;cursor:pointer;font-size:0.9rem">✕ Close</button>
+    `}`;
+
+  document.body.appendChild(el);
+
+  const done = (result) => { document.body.removeChild(el); resolve(result); };
+
+  if (isRewarded) {
+    el.querySelector('#_stub_watch').onclick = () => done({ result: 'rewarded' });
+    el.querySelector('#_stub_skip').onclick  = () => done({ result: 'closed' });
+  } else {
+    el.querySelector('#_stub_close').onclick = () => done();
+  }
+}
+
 const STUB = {
   init: (cb) => { setTimeout(cb, 0); return Promise.resolve(); },
   game: { ready: () => {} },
@@ -44,8 +85,8 @@ const STUB = {
     set: (k, v) => { localStorage.setItem('yg_' + k, JSON.stringify(v)); return Promise.resolve(); },
   },
   advertisement: {
-    showInterstitial: () => Promise.resolve(),
-    showRewarded: () => Promise.resolve({ result: 'closed' }),
+    showInterstitial: () => new Promise(resolve => _stubAdOverlay('interstitial', resolve)),
+    showRewarded:     () => new Promise(resolve => _stubAdOverlay('rewarded', resolve)),
     showBanner: () => Promise.resolve(),
     hideBanner: () => Promise.resolve(),
   },
