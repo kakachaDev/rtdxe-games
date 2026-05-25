@@ -159,7 +159,7 @@
 </div><!-- #ui -->
 
 <script type="module">
-  import { bootstrap, bridge, i18n } from '../_shared/bootstrap.js';
+  import { bootstrap, bridge, i18n, analytics } from '../_shared/bootstrap.js';
   import { Game } from './game.js';
   import { UI } from './ui.js';
 
@@ -172,6 +172,7 @@
       stickyBannerEnabled: false,
       rewardedMotivation: { enabled: true, reward: 'extra-life' },
     },
+    analytics: { ymCounterId: 0 }, // set your Yandex Metrica counter ID here
   }, async ({ cfg }) => {
     const canvas = document.getElementById('game-canvas');
     const game = new Game(canvas, cfg);
@@ -179,6 +180,11 @@
 
     bridge.on('pause', () => game.pause());
     bridge.on('resume', () => game.resume());
+
+    // Track key game events — fill in ymCounterId above to activate
+    // analytics.track('level_start', { level: 1 });
+    // analytics.track('level_complete', { level: 1, time: 42 });
+    // analytics.track('level_fail', { level: 1 });
 
     ui.showMenu();
   });

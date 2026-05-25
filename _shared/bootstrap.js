@@ -20,8 +20,9 @@ import bridge from './bridge.js';
 import i18n from './i18n.js';
 import { loadConfig } from './config-loader.js';
 import { scopeLocalStorage } from './scope-storage.js';
+import analytics from './analytics.js';
 
-export { bridge, i18n };
+export { bridge, i18n, analytics };
 
 /**
  * @param {string} gameName       Display name for the loading screen
@@ -40,6 +41,7 @@ export async function bootstrap(gameName, baseUrl, configDefaults, onReady) {
   const cfg = await loadConfig(baseUrl, configDefaults);
   loader.setProgress(0.3);
 
+  analytics.init(cfg.analytics?.ymCounterId);
   await bridge.init(cfg.ads);
   loader.setProgress(0.5);
 

@@ -23,5 +23,9 @@
     }
   },
 
-  "debug": false
+  "debug": false,
+
+  "analytics": {
+    "ymCounterId": 0
+  }
 }
