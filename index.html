@@ -209,10 +209,10 @@
       animation: hub-drift linear forwards; opacity: 0;
     }
     @keyframes hub-drift {
-      0%   { transform: translate(0, 0) rotate(0deg);                              opacity: 0; }
-      14%  {                                                                        opacity: var(--p-op, 0.06); }
-      68%  {                                                                        opacity: var(--p-op, 0.06); }
-      100% { transform: translate(var(--p-dx, 200px), var(--p-dy, -20px)) rotate(var(--p-rot, 22deg)); opacity: 0; }
+      0%   { transform: translate(0, 0) rotate(var(--p-rot0, 0deg));                                                    opacity: 0; }
+      14%  {                                                                                                             opacity: var(--p-op, 0.06); }
+      68%  {                                                                                                             opacity: var(--p-op, 0.06); }
+      100% { transform: translate(var(--p-dx, 200px), var(--p-dy, -20px)) rotate(var(--p-rot1, 22deg));                 opacity: 0; }
     }
 
     header, main { position: relative; z-index: 1; }
@@ -512,7 +512,7 @@ main();
 
   // ── PS-style wireframe particles ──────────────────────────────
   // Thin strokes, rounded joins — softens the "sharp" look
-  const sw = '2.0', rj = `stroke-linejoin='round' stroke-linecap='round'`;
+  const sw = '0.55', rj = `stroke-linejoin='round' stroke-linecap='round'`;
   const SHAPES = [
     `data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><circle cx='12' cy='12' r='9.5' fill='none' stroke='white' stroke-width='${sw}'/></svg>`,
     `data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><polygon points='12,2 22,12 12,22 2,12' fill='none' stroke='white' stroke-width='${sw}' ${rj}/></svg>`,
@@ -546,7 +546,8 @@ main();
     const goRight = Math.random() > 0.5;
     const dx      = (goRight ? 1 : -1) * (d.dxMin + Math.random() * (d.dxMax - d.dxMin));
     const dy      = (Math.random() - 0.5) * 70;
-    const rot     = (Math.random() - 0.5) * 65;   // −32…+32 deg rotation over lifetime
+    const rot0    = (Math.random() - 0.5) * 360;  // random spawn orientation 0…360°
+    const rot1    = rot0 + (Math.random() - 0.5) * 160; // end rotation ±80° from start
     const startX  = goRight ? Math.random() * 55 : 45 + Math.random() * 55;
     const startY  = 4 + Math.random() * 89;
     const blurCss = d.blur ? `blur(${d.blur}px)` : 'none';
@@ -554,7 +555,7 @@ main();
     const p = document.createElement('img');
     p.className = 'hub-particle';
     p.src = shape;
-    p.style.cssText = `left:${startX}%;top:${startY}%;width:${size}px;height:${size}px;animation-duration:${dur}s;filter:${blurCss};--p-op:${op};--p-dx:${dx}px;--p-dy:${dy}px;--p-rot:${rot}deg;`;
+    p.style.cssText = `left:${startX}%;top:${startY}%;width:${size}px;height:${size}px;animation-duration:${dur}s;filter:${blurCss};--p-op:${op};--p-dx:${dx}px;--p-dy:${dy}px;--p-rot0:${rot0}deg;--p-rot1:${rot1}deg;`;
     document.body.appendChild(p);
     setTimeout(() => p.remove(), dur * 1000 + 500);
   }
