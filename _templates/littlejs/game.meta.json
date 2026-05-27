@@ -1,0 +1,23 @@
+{
+  "title":            { "ru": "Название Игры", "en": "Game Title" },
+  "shortDescription": { "ru": "Краткое описание до 70 символов", "en": "Short description up to 70 chars" },
+  "description":      { "ru": "Подробное описание игры (100–1000 символов). Расскажите о механиках, особенностях и что делает игру интересной.", "en": "Full game description (100–1000 chars). Describe mechanics, features and what makes it fun." },
+  "howToPlay":        { "ru": "Инструкция по управлению и правила игры (100–1000 символов).", "en": "Controls and rules explanation (100–1000 chars)." },
+  "seoDescription":   { "ru": "SEO-описание для поисковиков (50–160 символов).", "en": "SEO description for search engines (50–160 chars)." },
+
+  "icon":  "assets/icon.png",
+  "cover": "assets/cover.png",
+
+  "genres":      ["arcade"],
+  "tags":        [],
+  "ageRating":   "6+",
+  "platforms":   ["desktop", "mobile"],
+  "orientation": "any",
+  "languages":   ["ru", "en"],
+  "cloudSaves":  false,
+  "tvSupport":   false,
+
+  "engine":  "littlejs",
+  "version": "1.0.0",
+  "status":  "alpha"
+}

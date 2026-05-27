@@ -1,0 +1,45 @@
+{
+  "gameName": "game-title",
+  "version": "1.0.0",
+
+  "canvas": {
+    "maxWidth":  1920,
+    "maxHeight": 1080,
+    "pixelated": false,
+    "tileSize":  16
+  },
+
+  "camera": {
+    "scale":    32,
+    "worldW":   32,
+    "worldH":   18
+  },
+
+  "difficulty": {
+    "initial":        1,
+    "max":            10,
+    "scalePerLevel":  0.2
+  },
+
+  "audio": {
+    "enabledByDefault": true,
+    "volume":           0.3,
+    "soundRange":       40
+  },
+
+  "ads": {
+    "interstitialEveryNMinutes": 5,
+    "interstitialEveryNLevels":  3,
+    "stickyBannerEnabled":       false,
+    "rewardedMotivation": {
+      "enabled": true,
+      "reward":  "extra-life"
+    }
+  },
+
+  "debug": false,
+
+  "analytics": {
+    "ymCounterId": 0
+  }
+}
