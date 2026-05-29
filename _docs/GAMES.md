@@ -4,7 +4,7 @@ Status board for all games in the project.
 
 | Game | Folder | Type | Status | URL |
 |---|---|---|---|---|
-| Flag Mines | flag-mines | vanilla | Beta | https://work.kakacha.space/yg/flag-mines/ |
+| Flag Mines | flag-mines | littlejs | In Dev | https://work.kakacha.space/yg/flag-mines/ |
 | Sky Dash   | sky-dash   | littlejs | In Dev | — |
 
 ## Status Values
