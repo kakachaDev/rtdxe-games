@@ -199,8 +199,7 @@
     }
     .hub-blob {
       position: absolute; border-radius: 50%;
-      filter: blur(200px); will-change: left, top;
-      transform: translate(-50%, -50%);
+      will-change: transform, opacity;
     }
 
     /* PS-style drifting particles */
@@ -480,6 +479,8 @@ main();
 // ── Hub background ────────────────────────────────────────────
 (function initHubBg() {
   const layer = document.getElementById('hub-grad-layer');
+  const isMobile = window.matchMedia('(max-width: 768px)').matches || ('ontouchstart' in window);
+  const blobBlur = isMobile ? 70 : 140;
 
   // Gradient blobs
   const BLOBS = [
@@ -492,22 +493,27 @@ main();
   const blobs = BLOBS.map(cfg => {
     const d = document.createElement('div');
     d.className = 'hub-blob';
-    d.style.cssText = `background:radial-gradient(circle,${cfg.color});width:${cfg.size}px;height:${cfg.size}px;left:${cfg.x}%;top:${cfg.y}%;opacity:${cfg.op};`;
+    d.style.cssText = `background:radial-gradient(circle,${cfg.color});width:${cfg.size}px;height:${cfg.size}px;left:0;top:0;opacity:${cfg.op};filter:blur(${blobBlur}px);`;
+    d.style.transform = `translate(calc(${cfg.x}vw - 50%), calc(${cfg.y}vh - 50%))`;
     layer.appendChild(d);
     return { el: d, ...cfg, cx: cfg.x, cy: cfg.y };
   });
 
+  let frame = 0;
   (function tick() {
-    blobs.forEach(b => {
-      b.cx += b.sx * 0.06; b.cy += b.sy * 0.06;
-      if (b.cx > 96) b.sx = -Math.abs(b.sx);
-      if (b.cx < 4)  b.sx =  Math.abs(b.sx);
-      if (b.cy > 92) b.sy = -Math.abs(b.sy);
-      if (b.cy < 4)  b.sy =  Math.abs(b.sy);
-      b.el.style.left = b.cx + '%';
-      b.el.style.top  = b.cy + '%';
-      b.el.style.opacity = Math.min(0.38, Math.max(0.08, b.op + Math.sin(Date.now() * 0.0006 + b.size) * 0.06));
-    });
+    frame++;
+    // On mobile update every other frame to halve rAF cost
+    if (!isMobile || frame % 2 === 0) {
+      blobs.forEach(b => {
+        b.cx += b.sx * 0.06; b.cy += b.sy * 0.06;
+        if (b.cx > 96) b.sx = -Math.abs(b.sx);
+        if (b.cx < 4)  b.sx =  Math.abs(b.sx);
+        if (b.cy > 92) b.sy = -Math.abs(b.sy);
+        if (b.cy < 4)  b.sy =  Math.abs(b.sy);
+        b.el.style.transform = `translate(calc(${b.cx}vw - 50%), calc(${b.cy}vh - 50%))`;
+        b.el.style.opacity = Math.min(0.38, Math.max(0.08, b.op + Math.sin(Date.now() * 0.0006 + b.size) * 0.06));
+      });
+    }
     requestAnimationFrame(tick);
   })();
 
@@ -561,10 +567,12 @@ main();
     setTimeout(() => p.remove(), dur * 1000 + 500);
   }
 
-  // Pre-seed: spread across screen at staggered depths
-  for (let i = 0; i < 8; i++) setTimeout(spawnParticle, i * 350);
-  // Slow trickle
-  setInterval(spawnParticle, 3000);
+  if (!isMobile) {
+    // Pre-seed: spread across screen at staggered depths
+    for (let i = 0; i < 8; i++) setTimeout(spawnParticle, i * 350);
+    // Slow trickle
+    setInterval(spawnParticle, 3000);
+  }
 })();
 </script>
 </body>
